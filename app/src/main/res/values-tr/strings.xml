@@ -250,6 +250,13 @@
     <string name="base_form_label">Kelime Kökü: %1$s</string>
     <string name="root_word_label">Düzeltme: %1$s</string>
 
+    <!-- Changelog v2.3.8 -->
+    <string name="changelog_v2_3_8_title">Sürüm 2.3.8 - Canlı API Testi, Yenilenmiş Ayarlar &amp; Arayüz Düzeltmeleri</string>
+    <string name="changelog_v2_3_8_item_1">Canlı API Key Doğrulama eklendi: Kaydet tuşuna basıldığı an tüm AI, görsel ve ses API anahtarları canlı olarak doğrulanıp sonuç kartı gösteriliyor</string>
+    <string name="changelog_v2_3_8_item_2">Ayarlar Ekranı Yenilendi: Ayarlar içi arama çubuğu, Depolama Özeti Kartı, Çalışma ve SRS Ayarları (Günlük Hedef, Tekrar Limiti, Okuma Hızı) ve Klasör Görünüm Stili eklendi</string>
+    <string name="changelog_v2_3_8_item_3">Tema ve Açılış Ekranı Cilalaması: Canlı renk paleti seçim daireleri getirildi; açılış ekranı (Splash Screen) logonun etrafındaki beyaz maskeden temizlenip temayla eşlendi</string>
+    <string name="changelog_v2_3_8_item_4">Arayüz ve İlk Kurulum Düzeltmeleri: Klasör kartlarındaki 3-nokta menü çakışması düzeltildi ve ilk açılıştaki çift rehber çakışması kaldırıldı</string>
+
     <!-- Changelog v2.3.7 -->
     <string name="changelog_v2_3_7_title">Sürüm 2.3.7 - Eksiksiz Yedekleme, Çevrimdışı Deyimler &amp; Arayüz Cilalaması</string>
     <string name="changelog_v2_3_7_item_1">Yedekleme ve Geri Yükleme Motoru Düzeltildi: Akademi okuma parçaları, test yanıtları, günlük seriler, ses API anahtarları, tema renkleri ve hedefler %100 eksiksiz yedekleniyor</string>

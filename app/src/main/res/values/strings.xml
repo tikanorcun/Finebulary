@@ -252,6 +252,13 @@
     <string name="base_form_label">Base Form: %1$s</string>
     <string name="root_word_label">Root Word: %1$s</string>
 
+    <!-- Changelog v2.3.8 -->
+    <string name="changelog_v2_3_8_title">Version 2.3.8 - Auto API Testing, Settings Hub Redesign &amp; UI Polish</string>
+    <string name="changelog_v2_3_8_item_1">Added Live Automated API Key Verification on Save for all AI, Image, and Voice providers with real-time status banners</string>
+    <string name="changelog_v2_3_8_item_2">Redesigned Settings Hub: Added Settings Search Bar, Data Usage Summary Card, SRS &amp; Learning Preferences (Daily Goal, Review Cap, Speech Rate), and Folder View Style toggles</string>
+    <string name="changelog_v2_3_8_item_3">Theme &amp; Splash Screen Polish: Added Live Color Palette Swatches and aligned Android 12+ Splash Screen background with app theme colors</string>
+    <string name="changelog_v2_3_8_item_4">Layout &amp; Onboarding Fixes: Fixed CourseCard menu button overlap on word counts, and removed redundant double onboarding tutorial on first launch</string>
+
     <!-- Changelog v2.3.7 -->
     <string name="changelog_v2_3_7_title">Version 2.3.7 - Complete Backups, Offline Idioms &amp; UI Polish</string>
     <string name="changelog_v2_3_7_item_1">Fixed Backup &amp; Restore engine: Academy reading passages, test progress, daily streaks, custom voice keys, theme colors, and study goals are now 100% backed up</string>

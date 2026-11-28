@@ -259,6 +259,7 @@ class MainActivity : AppCompatActivity() {
                                     viewModel = homeViewModel,
                                     onFinish = {
                                         homeViewModel.completeOnboarding()
+                                        homeViewModel.setHasSeenAppTutorial(true)
                                         navController.navigate("welcome") {
                                             popUpTo("onboarding") { inclusive = true }
                                         }

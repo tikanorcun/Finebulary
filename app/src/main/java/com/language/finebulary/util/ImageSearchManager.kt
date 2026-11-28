@@ -24,4 +24,14 @@ class ImageSearchManager @Inject constructor(
             emptyList()
         }
     }
+
+    suspend fun testPexelsKey(apiKey: String): Boolean {
+        if (apiKey.isBlank()) return false
+        return try {
+            val response = pexelsApi.searchPhotos(apiKey, "nature", 1)
+            response.photos != null
+        } catch (e: Exception) {
+            false
+        }
+    }
 }

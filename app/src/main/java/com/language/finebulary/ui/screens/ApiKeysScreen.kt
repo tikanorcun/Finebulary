@@ -2,6 +2,7 @@ package com.language.finebulary.ui.screens
 
 import android.content.Intent
 import android.widget.Toast
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,7 +93,7 @@ fun ApiKeysScreen(
                 title = "Pexels API",
                 description = stringResource(R.string.visual_learning_desc),
                 currentKey = pexelsKey ?: "",
-                onSave = { viewModel.setPexelsApiKey(it); Toast.makeText(context, keysSavedMsg, Toast.LENGTH_SHORT).show() },
+                onValidateAndSave = { viewModel.validateAndSaveApiKey("PEXELS", it) },
                 getApiKeyUrl = "https://www.pexels.com/api/new/",
                 guideSteps = listOf(
                     stringResource(R.string.pexels_guide_1),
@@ -169,7 +170,7 @@ fun ApiKeysScreen(
                             title = "OpenAI TTS API",
                             description = "OpenAI'ın akıcı tts-1 ses modeli (OpenAI bakiye gerektirir, ücretsiz değildir)",
                             currentKey = openaiKey ?: "",
-                            onSave = { viewModel.setOpenAiApiKey(it); Toast.makeText(context, keysSavedMsg, Toast.LENGTH_SHORT).show() },
+                            onValidateAndSave = { viewModel.validateAndSaveApiKey("OPENAI", it) },
                             getApiKeyUrl = "https://platform.openai.com/api-keys"
                         )
                     }
@@ -178,7 +179,7 @@ fun ApiKeysScreen(
                             title = "ElevenLabs API",
                             description = "Dünyanın en gerçekçi ve duygusal yapay zeka sesleri",
                             currentKey = elevenlabsKey ?: "",
-                            onSave = { viewModel.setElevenlabsApiKey(it); Toast.makeText(context, keysSavedMsg, Toast.LENGTH_SHORT).show() },
+                            onValidateAndSave = { viewModel.validateAndSaveApiKey("ELEVENLABS", it) },
                             getApiKeyUrl = "https://elevenlabs.io/"
                         )
                     }
@@ -187,7 +188,7 @@ fun ApiKeysScreen(
                             title = "Microsoft Azure Speech API",
                             description = "Gelişmiş bulut tabanlı nöral ses servisleri (Ücretsiz katman mevcut)",
                             currentKey = azureKey ?: "",
-                            onSave = { viewModel.setAzureSpeechApiKey(it); Toast.makeText(context, keysSavedMsg, Toast.LENGTH_SHORT).show() },
+                            onValidateAndSave = { viewModel.validateAndSaveApiKey("AZURE", it) },
                             getApiKeyUrl = "https://azure.microsoft.com/products/cognitive-services/speech-services"
                         )
                     }
@@ -196,7 +197,7 @@ fun ApiKeysScreen(
                             title = "Deepgram Aura API",
                             description = "Ultra düşük gecikmeli ve doğal akıcı sesler",
                             currentKey = deepgramKey ?: "",
-                            onSave = { viewModel.setDeepgramApiKey(it); Toast.makeText(context, keysSavedMsg, Toast.LENGTH_SHORT).show() },
+                            onValidateAndSave = { viewModel.validateAndSaveApiKey("DEEPGRAM", it) },
                             getApiKeyUrl = "https://deepgram.com/"
                         )
                     }
@@ -467,7 +468,7 @@ fun ApiKeysScreen(
                             title = "Gemini AI API",
                             description = stringResource(R.string.ai_generate_desc),
                             currentKey = geminiKey ?: "",
-                            onSave = { viewModel.setGeminiApiKey(it); Toast.makeText(context, keysSavedMsg, Toast.LENGTH_SHORT).show() },
+                            onValidateAndSave = { viewModel.validateAndSaveApiKey("GEMINI", it) },
                             getApiKeyUrl = "https://aistudio.google.com/app/apikey",
                             guideSteps = listOf(
                                 stringResource(R.string.gemini_guide_1),
@@ -481,7 +482,7 @@ fun ApiKeysScreen(
                             title = "Groq Cloud API",
                             description = "Blazing fast inference. Very high limits for free tier.",
                             currentKey = groqKey ?: "",
-                            onSave = { viewModel.setGroqApiKey(it); Toast.makeText(context, keysSavedMsg, Toast.LENGTH_SHORT).show() },
+                            onValidateAndSave = { viewModel.validateAndSaveApiKey("GROQ", it) },
                             getApiKeyUrl = "https://console.groq.com/keys",
                             guideSteps = listOf(
                                 stringResource(R.string.groq_guide_1),
@@ -495,7 +496,7 @@ fun ApiKeysScreen(
                             title = "OpenAI API",
                             description = "The industry standard for quality. Requires prepaid balance.",
                             currentKey = openaiKey ?: "",
-                            onSave = { viewModel.setOpenAiApiKey(it); Toast.makeText(context, keysSavedMsg, Toast.LENGTH_SHORT).show() },
+                            onValidateAndSave = { viewModel.validateAndSaveApiKey("OPENAI", it) },
                             getApiKeyUrl = "https://platform.openai.com/api-keys",
                             guideSteps = listOf(
                                 stringResource(R.string.openai_guide_1),
@@ -509,7 +510,7 @@ fun ApiKeysScreen(
                             title = "DeepSeek API",
                             description = "Extremely low cost with high performance.",
                             currentKey = deepseekKey ?: "",
-                            onSave = { viewModel.setDeepseekApiKey(it); Toast.makeText(context, keysSavedMsg, Toast.LENGTH_SHORT).show() },
+                            onValidateAndSave = { viewModel.validateAndSaveApiKey("DEEPSEEK", it) },
                             getApiKeyUrl = "https://platform.deepseek.com/",
                             guideSteps = listOf(
                                 stringResource(R.string.deepseek_guide_1),
@@ -522,7 +523,7 @@ fun ApiKeysScreen(
                             title = "OpenRouter API",
                             description = "Access any model (Claude, GPT-4, Llama) through a single API key. Recommended for flexibility.",
                             currentKey = openrouterKey ?: "",
-                            onSave = { viewModel.setOpenrouterApiKey(it); Toast.makeText(context, keysSavedMsg, Toast.LENGTH_SHORT).show() },
+                            onValidateAndSave = { viewModel.validateAndSaveApiKey("OPENROUTER", it) },
                             getApiKeyUrl = "https://openrouter.ai/keys",
                             guideSteps = listOf(
                                 stringResource(R.string.openrouter_guide_1),
@@ -615,14 +616,17 @@ fun ApiKeySection(
     title: String,
     description: String,
     currentKey: String,
-    onSave: (String) -> Unit,
+    onValidateAndSave: suspend (String) -> Pair<Boolean, String>,
     getApiKeyUrl: String,
     guideSteps: List<String> = emptyList()
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var tempKey by remember(currentKey) { mutableStateOf(currentKey) }
     var isVisible by remember { mutableStateOf(false) }
     var showGuide by remember { mutableStateOf(false) }
+    var isTestingAndSaving by remember { mutableStateOf(false) }
+    var testResult by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
@@ -661,7 +665,10 @@ fun ApiKeySection(
 
         OutlinedTextField(
             value = tempKey,
-            onValueChange = { tempKey = it },
+            onValueChange = {
+                tempKey = it
+                testResult = null
+            },
             label = { Text("API Key") },
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.small,
@@ -673,6 +680,23 @@ fun ApiKeySection(
             }
         )
 
+        if (testResult != null) {
+            val (isOk, msg) = testResult!!
+            Surface(
+                color = if (isOk) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f) else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = msg,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isOk) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(10.dp)
+                )
+            }
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -682,11 +706,30 @@ fun ApiKeySection(
                 Text(stringResource(R.string.get_free_key), fontSize = 12.sp)
             }
             Button(
-                onClick = { onSave(tempKey) },
+                onClick = {
+                    isTestingAndSaving = true
+                    testResult = null
+                    scope.launch {
+                        val res = onValidateAndSave(tempKey)
+                        isTestingAndSaving = false
+                        testResult = res
+                    }
+                },
+                enabled = !isTestingAndSaving,
                 modifier = Modifier.height(36.dp),
                 shape = MaterialTheme.shapes.small
             ) {
-                Text(stringResource(R.string.save_key), fontSize = 12.sp)
+                if (isTestingAndSaving) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("Test ediliyor...", fontSize = 12.sp)
+                } else {
+                    Text(stringResource(R.string.save_key), fontSize = 12.sp)
+                }
             }
         }
     }

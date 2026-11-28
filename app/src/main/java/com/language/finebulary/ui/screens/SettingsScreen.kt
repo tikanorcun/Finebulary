@@ -5,29 +5,36 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewModelScope
 import com.language.finebulary.R
+import com.language.finebulary.data.pref.AppThemeColor
+import com.language.finebulary.data.pref.FolderViewStyle
+import com.language.finebulary.data.pref.ThemeMode
 import com.language.finebulary.ui.viewmodel.HomeViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -41,16 +48,17 @@ fun SettingsScreen(
     onNavigateToApiKeys: () -> Unit,
     onNavigateToDangerZone: () -> Unit,
     onNavigateToAbout: () -> Unit,
-    onBack: () -> Unit,
+    onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    
+    var searchQuery by remember { mutableStateOf("") }
+
     val appLanguage by viewModel.appLanguage.collectAsState()
     val autoCloudBackup by viewModel.autoCloudBackup.collectAsState()
 
     val soundEnabled by viewModel.soundEnabled.collectAsState()
     val hapticEnabled by viewModel.hapticEnabled.collectAsState()
-    
+
     val remindersEnabled by viewModel.remindersEnabled.collectAsState()
     val startHour by viewModel.reminderStartHour.collectAsState()
     val endHour by viewModel.reminderEndHour.collectAsState()
@@ -59,11 +67,26 @@ fun SettingsScreen(
     val personalFolders by viewModel.personalFolders.collectAsState()
     val themeColor by viewModel.appThemeColor.collectAsState()
     val currentTheme by viewModel.themeMode.collectAsState()
+    val folderViewStyle by viewModel.folderViewStyle.collectAsState()
 
-    var showTimePicker by remember { mutableStateOf(value = false) }
+    // SRS & Learning
+    val dailyGoal by viewModel.dailyGoal.collectAsState()
+    val srsMaxDailyCap by viewModel.srsMaxDailyCap.collectAsState()
+    val srsPrioritizeWeakWords by viewModel.srsPrioritizeWeakWords.collectAsState()
+    val ttsSpeedRate by viewModel.ttsSpeedRate.collectAsState()
+
+    // Statistics
+    val coursesWithCount by viewModel.allCoursesWithCount.collectAsState(initial = emptyList())
+    val ieltsHistory by viewModel.ieltsHistory.collectAsState()
+
+    val totalFolders = coursesWithCount.size
+    val totalWords = coursesWithCount.sumOf { it.wordCount }
+    val totalPassages = ieltsHistory.size
+
+    var showTimePicker by remember { mutableStateOf(false) }
     var showNotificationSettings by remember { mutableStateOf(false) }
     var isSettingStartHour by remember { mutableStateOf(true) }
-    
+
     if (showTimePicker) {
         val timePickerState = rememberTimePickerState(
             initialHour = if (isSettingStartHour) startHour else endHour,
@@ -73,14 +96,14 @@ fun SettingsScreen(
             onDismissRequest = { showTimePicker = false },
             confirmButton = {
                 TextButton(
-                    onClick = { 
+                    onClick = {
                         if (isSettingStartHour) {
                             viewModel.setReminderTimeRange(timePickerState.hour, 0, endHour, 0)
                         } else {
                             viewModel.setReminderTimeRange(startHour, 0, timePickerState.hour, 0)
                         }
-                        showTimePicker = false 
-                    },
+                        showTimePicker = false
+                    }
                 ) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
@@ -89,8 +112,8 @@ fun SettingsScreen(
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = stringResource(R.string.select_time), 
-                        style = MaterialTheme.typography.titleMedium, 
+                        text = stringResource(R.string.select_time),
+                        style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
                     TimePicker(state = timePickerState)
@@ -123,9 +146,9 @@ fun SettingsScreen(
     val importLauncher = rememberLauncherForActivityResult(contract = ActivityResultContracts.GetContent()) { uri ->
         uri?.let {
             val content = context.contentResolver.openInputStream(it)?.bufferedReader()?.use { r -> r.readText() }
-            if (content != null) { 
+            if (content != null) {
                 viewModel.importData(content)
-                android.widget.Toast.makeText(context, dataRestoredMsg, android.widget.Toast.LENGTH_SHORT).show() 
+                android.widget.Toast.makeText(context, dataRestoredMsg, android.widget.Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -139,7 +162,7 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text(stringResource(R.string.notification_settings), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                
+
                 Text(stringResource(R.string.active_hours), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
@@ -157,7 +180,7 @@ fun SettingsScreen(
                 }
 
                 Spacer(Modifier.height(8.dp))
-                
+
                 Text(stringResource(R.string.daily_notification_count_label, dailyNotificationCount), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Slider(
                     value = dailyNotificationCount.toFloat(),
@@ -165,9 +188,9 @@ fun SettingsScreen(
                     valueRange = 1f..24f,
                     steps = 22
                 )
-                
+
                 Spacer(Modifier.height(8.dp))
-                
+
                 Text(stringResource(R.string.included_folders), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 if (personalFolders.isEmpty()) {
                     Text(stringResource(R.string.no_word_folders), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
@@ -220,6 +243,12 @@ fun SettingsScreen(
         }
     }
 
+    fun matchesQuery(vararg texts: String): Boolean {
+        if (searchQuery.isBlank()) return true
+        val q = searchQuery.trim().lowercase()
+        return texts.any { it.lowercase().contains(q) }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -229,7 +258,7 @@ fun SettingsScreen(
                 .padding(padding)
                 .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             // Compact Header
             Row(
@@ -250,243 +279,360 @@ fun SettingsScreen(
                 )
             }
 
-            // Connectivity Hub Item
-            SettingsHubItem(
-                title = stringResource(R.string.connectivity_ai),
-                subtitle = stringResource(R.string.connectivity_ai_desc),
-                icon = Icons.Default.CloudQueue,
-                onClick = onNavigateToApiKeys
+            // Search Bar
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text(stringResource(R.string.search_settings_placeholder)) },
+                leadingIcon = { Icon(Icons.Default.Search, null) },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Default.Clear, null)
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.small,
+                singleLine = true
             )
 
-            HorizontalDivider()
+            // App Storage & Data Overview Banner Card
+            if (searchQuery.isBlank()) {
+                ElevatedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.PieChart, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.app_summary_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
 
-            // Sensory Section
-            SettingsSection(title = stringResource(R.string.sensory_sound), icon = Icons.AutoMirrored.Filled.VolumeUp) {
-                SettingsToggle(stringResource(R.string.sound_effects), stringResource(R.string.sound_effects_desc), soundEnabled) { viewModel.setSoundEnabled(it) }
-                SettingsToggle(stringResource(R.string.haptic_feedback), stringResource(R.string.haptic_feedback_desc), hapticEnabled) { viewModel.setHapticEnabled(it) }
+                        Spacer(Modifier.height(12.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceAround
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("$totalFolders", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.summary_folders, totalFolders).substringAfter(" "), style = MaterialTheme.typography.labelSmall)
+                            }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("$totalWords", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.summary_words, totalWords).substringAfter(" "), style = MaterialTheme.typography.labelSmall)
+                            }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("$totalPassages", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.summary_passages, totalPassages).substringAfter(" "), style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
             }
 
-            // Engagement & Habit Section
-            SettingsSection(title = stringResource(R.string.engagement_habit), icon = Icons.Default.EventRepeat) {
-                SettingsToggle(
-                    label = stringResource(R.string.reminder_label),
-                    subtitle = stringResource(R.string.reminder_desc),
-                    checked = remindersEnabled,
-                ) { viewModel.setRemindersEnabled(it) }
-                
-                if (remindersEnabled) {
-                    OutlinedButton(
-                        onClick = { showNotificationSettings = true },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Default.Settings, null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.advanced_notification_settings))
-                    }
+            // Connectivity Hub Item
+            if (matchesQuery("api", "key", "ai", "gemini", "openai", "groq", "deepseek", "pexels")) {
+                SettingsHubItem(
+                    title = stringResource(R.string.connectivity_ai),
+                    subtitle = stringResource(R.string.connectivity_ai_desc),
+                    icon = Icons.Default.CloudQueue,
+                    onClick = onNavigateToApiKeys
+                )
+            }
+
+            // Learning & SRS Preferences Section
+            if (matchesQuery("learning", "srs", "goal", "speed", "review", "weak", "hedef", "tekrar", "hız")) {
+                SettingsSection(title = stringResource(R.string.learning_srs_settings), icon = Icons.Default.School) {
+                    // Daily Goal
+                    Text(
+                        text = stringResource(R.string.daily_goal_setting_label, dailyGoal),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Slider(
+                        value = dailyGoal.toFloat(),
+                        onValueChange = { viewModel.setDailyGoal(it.toInt()) },
+                        valueRange = 5f..30f,
+                        steps = 4
+                    )
+
+                    Spacer(Modifier.height(4.dp))
+
+                    // SRS Max Cap
+                    Text(
+                        text = stringResource(R.string.srs_cap_setting_label, srsMaxDailyCap),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Slider(
+                        value = srsMaxDailyCap.toFloat(),
+                        onValueChange = { viewModel.setSrsMaxDailyCap(it.toInt()) },
+                        valueRange = 10f..100f,
+                        steps = 8
+                    )
+
+                    Spacer(Modifier.height(4.dp))
+
+                    // Prioritize Weak Words
+                    SettingsToggle(
+                        label = stringResource(R.string.srs_prioritize_weak_words),
+                        subtitle = "Tekrar seanslarında zayıf kelimeleri öne al",
+                        checked = srsPrioritizeWeakWords,
+                        onCheckedChange = { viewModel.setSrsPrioritizeWeakWords(it) }
+                    )
+
+                    Spacer(Modifier.height(4.dp))
+
+                    // TTS Speed Rate
+                    Text(
+                        text = stringResource(R.string.tts_speed_setting_label, ttsSpeedRate),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Slider(
+                        value = ttsSpeedRate,
+                        onValueChange = { viewModel.setTtsSpeedRate(it) },
+                        valueRange = 0.75f..1.5f,
+                        steps = 2
+                    )
                 }
             }
 
             // Interface Section
-            SettingsSection(title = stringResource(R.string.app_interface), icon = Icons.Default.Language) {
-                // Theme Mode & Color combined into a cleaner layout
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.theme_mode), style = MaterialTheme.typography.titleSmall)
-                        var showModeMenu by remember { mutableStateOf(false) }
-                        Box(modifier = Modifier.padding(top = 8.dp)) {
-                            OutlinedCard(
-                                onClick = { showModeMenu = true },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = MaterialTheme.shapes.small
+            if (matchesQuery("interface", "theme", "color", "language", "view", "grid", "list", "tema", "renk", "dil")) {
+                SettingsSection(title = stringResource(R.string.app_interface), icon = Icons.Default.Palette) {
+                    // Folder Layout Style
+                    Text(stringResource(R.string.folder_view_style_label), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedCard(
+                            onClick = { viewModel.setFolderViewStyle(FolderViewStyle.GRID) },
+                            modifier = Modifier.weight(1f),
+                            shape = MaterialTheme.shapes.small,
+                            border = if (folderViewStyle == FolderViewStyle.GRID) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else CardDefaults.outlinedCardBorder()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    val modeIcon = when (currentTheme) {
-                                        com.language.finebulary.data.pref.ThemeMode.AUTO -> Icons.Default.BrightnessAuto
-                                        com.language.finebulary.data.pref.ThemeMode.LIGHT -> Icons.Default.LightMode
-                                        com.language.finebulary.data.pref.ThemeMode.NIGHT -> Icons.Default.DarkMode
-                                    }
-                                    val modeLabel = when (currentTheme) {
-                                        com.language.finebulary.data.pref.ThemeMode.AUTO -> stringResource(R.string.theme_auto)
-                                        com.language.finebulary.data.pref.ThemeMode.LIGHT -> stringResource(R.string.theme_light)
-                                        com.language.finebulary.data.pref.ThemeMode.NIGHT -> stringResource(R.string.theme_night)
-                                    }
-                                    Icon(modeIcon, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(modeLabel, style = MaterialTheme.typography.bodyMedium)
-                                    Spacer(Modifier.weight(1f))
-                                    Icon(Icons.Default.ArrowDropDown, null)
-                                }
+                                Icon(Icons.Default.GridView, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.folder_style_grid), style = MaterialTheme.typography.bodyMedium)
                             }
-                            DropdownMenu(expanded = showModeMenu, onDismissRequest = { showModeMenu = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.theme_auto)) },
-                                    leadingIcon = { Icon(Icons.Default.BrightnessAuto, null) },
-                                    onClick = { viewModel.setThemeMode(com.language.finebulary.data.pref.ThemeMode.AUTO); showModeMenu = false }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.theme_light)) },
-                                    leadingIcon = { Icon(Icons.Default.LightMode, null) },
-                                    onClick = { viewModel.setThemeMode(com.language.finebulary.data.pref.ThemeMode.LIGHT); showModeMenu = false }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.theme_night)) },
-                                    leadingIcon = { Icon(Icons.Default.DarkMode, null) },
-                                    onClick = { viewModel.setThemeMode(com.language.finebulary.data.pref.ThemeMode.NIGHT); showModeMenu = false }
-                                )
+                        }
+
+                        OutlinedCard(
+                            onClick = { viewModel.setFolderViewStyle(FolderViewStyle.LIST) },
+                            modifier = Modifier.weight(1f),
+                            shape = MaterialTheme.shapes.small,
+                            border = if (folderViewStyle == FolderViewStyle.LIST) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else CardDefaults.outlinedCardBorder()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.ViewList, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.folder_style_list), style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                     }
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.theme_color_label), style = MaterialTheme.typography.titleSmall)
-                        var showColorMenu by remember { mutableStateOf(false) }
-                        Box(modifier = Modifier.padding(top = 8.dp)) {
-                            OutlinedCard(
-                                onClick = { showColorMenu = true },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = MaterialTheme.shapes.small
+                    Spacer(Modifier.height(8.dp))
+
+                    // Live Color Palette Swatches
+                    Text(stringResource(R.string.theme_color_label), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AppThemeColor.entries.forEach { colorEnum ->
+                            val hexColor = when (colorEnum) {
+                                AppThemeColor.WARM -> Color(0xFFFF7043)
+                                AppThemeColor.OCEAN -> Color(0xFF0288D1)
+                                AppThemeColor.FOREST -> Color(0xFF388E3C)
+                                AppThemeColor.NIGHT_PLUS -> Color.Black
+                                AppThemeColor.SYSTEM -> Color(0xFF6200EE)
+                            }
+                            val isSelected = themeColor == colorEnum
+
+                            Surface(
+                                onClick = { viewModel.setAppThemeColor(colorEnum) },
+                                shape = CircleShape,
+                                color = hexColor,
+                                border = if (isSelected) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
+                                modifier = Modifier.size(42.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    val colorHex = when (themeColor) {
-                                        com.language.finebulary.data.pref.AppThemeColor.WARM -> Color(0xFFFF7043)
-                                        com.language.finebulary.data.pref.AppThemeColor.OCEAN -> Color(0xFF0288D1)
-                                        com.language.finebulary.data.pref.AppThemeColor.FOREST -> Color(0xFF388E3C)
-                                        com.language.finebulary.data.pref.AppThemeColor.NIGHT_PLUS -> Color.Black
-                                        com.language.finebulary.data.pref.AppThemeColor.SYSTEM -> Color(0xFF6200EE)
+                                if (isSelected) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(20.dp))
                                     }
-                                    val colorLabel = when (themeColor) {
-                                        com.language.finebulary.data.pref.AppThemeColor.WARM -> stringResource(R.string.color_warm)
-                                        com.language.finebulary.data.pref.AppThemeColor.OCEAN -> stringResource(R.string.color_ocean)
-                                        com.language.finebulary.data.pref.AppThemeColor.FOREST -> stringResource(R.string.color_forest)
-                                        com.language.finebulary.data.pref.AppThemeColor.NIGHT_PLUS -> stringResource(R.string.color_night_plus)
-                                        com.language.finebulary.data.pref.AppThemeColor.SYSTEM -> stringResource(R.string.color_system)
-                                    }
-                                    Box(Modifier.size(14.dp).background(colorHex, CircleShape))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(colorLabel, style = MaterialTheme.typography.bodyMedium)
-                                    Spacer(Modifier.weight(1f))
-                                    Icon(Icons.Default.ArrowDropDown, null)
                                 }
                             }
-                            DropdownMenu(expanded = showColorMenu, onDismissRequest = { showColorMenu = false }) {
-                                com.language.finebulary.data.pref.AppThemeColor.entries.forEach { color ->
-                                    val hex = when (color) {
-                                        com.language.finebulary.data.pref.AppThemeColor.WARM -> Color(0xFFFF7043)
-                                        com.language.finebulary.data.pref.AppThemeColor.OCEAN -> Color(0xFF0288D1)
-                                        com.language.finebulary.data.pref.AppThemeColor.FOREST -> Color(0xFF388E3C)
-                                        com.language.finebulary.data.pref.AppThemeColor.NIGHT_PLUS -> Color.Black
-                                        com.language.finebulary.data.pref.AppThemeColor.SYSTEM -> Color(0xFF6200EE)
-                                    }
-                                    val label = when (color) {
-                                        com.language.finebulary.data.pref.AppThemeColor.WARM -> stringResource(R.string.color_warm)
-                                        com.language.finebulary.data.pref.AppThemeColor.OCEAN -> stringResource(R.string.color_ocean)
-                                        com.language.finebulary.data.pref.AppThemeColor.FOREST -> stringResource(R.string.color_forest)
-                                        com.language.finebulary.data.pref.AppThemeColor.NIGHT_PLUS -> stringResource(R.string.color_night_plus)
-                                        com.language.finebulary.data.pref.AppThemeColor.SYSTEM -> stringResource(R.string.color_system)
-                                    }
-                                    DropdownMenuItem(
-                                        text = { Text(label) },
-                                        leadingIcon = { Box(Modifier.size(12.dp).background(hex, CircleShape)) },
-                                        onClick = { viewModel.setAppThemeColor(color); showColorMenu = false }
-                                    )
-                                }
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    // Theme Mode Selector
+                    Text(stringResource(R.string.theme_mode), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ThemeMode.entries.forEach { mode ->
+                            val isSelected = currentTheme == mode
+                            val modeLabel = when (mode) {
+                                ThemeMode.AUTO -> stringResource(R.string.theme_auto)
+                                ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+                                ThemeMode.NIGHT -> stringResource(R.string.theme_night)
                             }
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { viewModel.setThemeMode(mode) },
+                                label = { Text(modeLabel, fontSize = 12.sp) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    // App Language Selector
+                    Text(stringResource(R.string.native_lang_label), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Box {
+                        OutlinedTextField(
+                            value = if (appLanguage == "tr") "Türkçe" else "English",
+                            onValueChange = {},
+                            modifier = Modifier.fillMaxWidth().clickable { showAppLangMenu = true },
+                            enabled = false,
+                            readOnly = true,
+                            trailingIcon = { Icon(Icons.Default.ArrowDropDown, null) },
+                            shape = MaterialTheme.shapes.small
+                        )
+                        DropdownMenu(expanded = showAppLangMenu, onDismissRequest = { showAppLangMenu = false }) {
+                            DropdownMenuItem(text = { Text("English") }, onClick = { viewModel.setAppLanguage("en"); showAppLangMenu = false })
+                            DropdownMenuItem(text = { Text("Türkçe") }, onClick = { viewModel.setAppLanguage("tr"); showAppLangMenu = false })
                         }
                     }
                 }
+            }
 
-                Spacer(Modifier.height(8.dp))
-                
-                Text(stringResource(R.string.native_lang_label), style = MaterialTheme.typography.titleSmall)
-                Box {
-                    OutlinedTextField(
-                        value = if (appLanguage == "tr") "Türkçe" else "English",
-                        onValueChange = {},
-                        modifier = Modifier.fillMaxWidth().clickable { showAppLangMenu = true },
-                        enabled = false,
-                        readOnly = true,
-                        trailingIcon = { Icon(Icons.Default.ArrowDropDown, null) },
-                        shape = MaterialTheme.shapes.small
-                    )
-                    DropdownMenu(expanded = showAppLangMenu, onDismissRequest = { showAppLangMenu = false }) {
-                        DropdownMenuItem(text = { Text("English") }, onClick = { viewModel.setAppLanguage("en"); showAppLangMenu = false })
-                        DropdownMenuItem(text = { Text("Türkçe") }, onClick = { viewModel.setAppLanguage("tr"); showAppLangMenu = false })
+            // Sensory Section
+            if (matchesQuery("sound", "haptic", "sensory", "ses", "titreşim")) {
+                SettingsSection(title = stringResource(R.string.sensory_sound), icon = Icons.AutoMirrored.Filled.VolumeUp) {
+                    SettingsToggle(stringResource(R.string.sound_effects), stringResource(R.string.sound_effects_desc), soundEnabled) { viewModel.setSoundEnabled(it) }
+                    SettingsToggle(stringResource(R.string.haptic_feedback), stringResource(R.string.haptic_feedback_desc), hapticEnabled) { viewModel.setHapticEnabled(it) }
+                }
+            }
+
+            // Engagement & Habit Section
+            if (matchesQuery("reminder", "notification", "habit", "bildirim", "hatırlatıcı")) {
+                SettingsSection(title = stringResource(R.string.engagement_habit), icon = Icons.Default.EventRepeat) {
+                    SettingsToggle(
+                        label = stringResource(R.string.reminder_label),
+                        subtitle = stringResource(R.string.reminder_desc),
+                        checked = remindersEnabled
+                    ) { viewModel.setRemindersEnabled(it) }
+
+                    if (remindersEnabled) {
+                        OutlinedButton(
+                            onClick = { showNotificationSettings = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.Settings, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.advanced_notification_settings))
+                        }
                     }
                 }
             }
 
             // Data & Backup Grid
-            SettingsSection(title = stringResource(R.string.data_backup), icon = Icons.Default.Storage) {
-                SettingsToggle(
-                    label = stringResource(R.string.auto_cloud_backup),
-                    subtitle = stringResource(R.string.auto_cloud_backup_desc),
-                    checked = autoCloudBackup,
-                    onCheckedChange = { viewModel.setAutoCloudBackup(it) }
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    BackupGridItem(
-                        title = stringResource(R.string.export_backup),
-                        icon = Icons.Default.CloudUpload,
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            val timestamp = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.getDefault()).format(Date())
-                            exportLauncher.launch("finebulary_backup_$timestamp.json")
-                        }
+            if (matchesQuery("data", "backup", "export", "import", "yedek", "aktar")) {
+                SettingsSection(title = stringResource(R.string.data_backup), icon = Icons.Default.Storage) {
+                    SettingsToggle(
+                        label = stringResource(R.string.auto_cloud_backup),
+                        subtitle = stringResource(R.string.auto_cloud_backup_desc),
+                        checked = autoCloudBackup,
+                        onCheckedChange = { viewModel.setAutoCloudBackup(it) }
                     )
-                    BackupGridItem(
-                        title = stringResource(R.string.restore_backup),
-                        icon = Icons.Default.CloudDownload,
-                        modifier = Modifier.weight(1f),
-                        onClick = { importLauncher.launch("application/json") }
-                    )
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        BackupGridItem(
+                            title = stringResource(R.string.export_backup),
+                            icon = Icons.Default.CloudUpload,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                val timestamp = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.getDefault()).format(Date())
+                                exportLauncher.launch("finebulary_backup_$timestamp.json")
+                            }
+                        )
+                        BackupGridItem(
+                            title = stringResource(R.string.restore_backup),
+                            icon = Icons.Default.CloudDownload,
+                            modifier = Modifier.weight(1f),
+                            onClick = { importLauncher.launch("application/json") }
+                        )
+                    }
                 }
             }
 
             // Diğer İzinler (Overlay)
-            SettingsSection(title = stringResource(R.string.other_permissions), icon = Icons.Default.Layers) {
-                val overlayPermissionGranted = Settings.canDrawOverlays(context)
-                SettingsToggle(
-                    stringResource(R.string.overlay_permission_title),
-                    stringResource(R.string.overlay_permission_desc),
-                    overlayPermissionGranted
-                ) {
-                    val intent = Intent(
-                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:${context.packageName}")
-                    )
-                    context.startActivity(intent)
+            if (matchesQuery("permission", "overlay", "izin")) {
+                SettingsSection(title = stringResource(R.string.other_permissions), icon = Icons.Default.Layers) {
+                    val overlayPermissionGranted = Settings.canDrawOverlays(context)
+                    SettingsToggle(
+                        stringResource(R.string.overlay_permission_title),
+                        stringResource(R.string.overlay_permission_desc),
+                        overlayPermissionGranted
+                    ) {
+                        val intent = Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:${context.packageName}")
+                        )
+                        context.startActivity(intent)
+                    }
                 }
             }
 
             // Danger Zone Link
-            SettingsHubItem(
-                title = stringResource(R.string.danger_zone),
-                subtitle = stringResource(R.string.danger_zone_desc),
-                icon = Icons.Default.WarningAmber,
-                color = MaterialTheme.colorScheme.error,
-                onClick = onNavigateToDangerZone
-            )
+            if (matchesQuery("danger", "reset", "wipe", "sıfırla", "tehlikeli")) {
+                SettingsHubItem(
+                    title = stringResource(R.string.danger_zone),
+                    subtitle = stringResource(R.string.danger_zone_desc),
+                    icon = Icons.Default.WarningAmber,
+                    color = MaterialTheme.colorScheme.error,
+                    onClick = onNavigateToDangerZone
+                )
+            }
 
             // About App Link
-            SettingsHubItem(
-                title = stringResource(R.string.about_app),
-                subtitle = stringResource(R.string.about_desc),
-                icon = Icons.Default.Info,
-                onClick = onNavigateToAbout
-            )
-            
+            if (matchesQuery("about", "version", "hakkında", "sürüm")) {
+                SettingsHubItem(
+                    title = stringResource(R.string.about_app),
+                    subtitle = stringResource(R.string.about_desc),
+                    icon = Icons.Default.Info,
+                    onClick = onNavigateToAbout
+                )
+            }
+
             Spacer(Modifier.height(32.dp))
         }
     }
@@ -547,9 +693,9 @@ fun BackupGridItem(
 
 @Composable
 fun SettingsSection(
-    title: String, 
-    icon: ImageVector, 
-    color: Color = MaterialTheme.colorScheme.primary, 
+    title: String,
+    icon: ImageVector,
+    color: Color = MaterialTheme.colorScheme.primary,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column {

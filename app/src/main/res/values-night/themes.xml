@@ -17,4 +17,11 @@
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowBackground">@color/deep_coffee</item>
     </style>
+
+    <style name="Theme.Finebulary.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/deep_coffee</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/deep_coffee</item>
+        <item name="postSplashScreenTheme">@style/Theme.Finebulary</item>
+    </style>
 </resources>

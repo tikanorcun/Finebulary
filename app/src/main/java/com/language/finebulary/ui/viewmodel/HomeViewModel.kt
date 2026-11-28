@@ -29,11 +29,13 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -121,6 +123,73 @@ class HomeViewModel @Inject constructor(
     fun setDeepgramApiKey(key: String) = viewModelScope.launch { userPreferences.setDeepgramApiKey(key) }
     fun setAudioProvider(provider: String) = viewModelScope.launch { userPreferences.setAudioProvider(provider) }
     fun setDeviceTtsEngine(packageName: String?) = viewModelScope.launch { userPreferences.setDeviceTtsEngine(packageName) }
+
+    suspend fun validateAndSaveApiKey(providerName: String, key: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        val trimmed = key.trim()
+        if (trimmed.isBlank()) {
+            when (providerName.uppercase()) {
+                "PEXELS" -> userPreferences.setPexelsApiKey("")
+                "GEMINI" -> userPreferences.setGeminiApiKey("")
+                "GROQ" -> userPreferences.setGroqApiKey("")
+                "OPENAI" -> userPreferences.setOpenAiApiKey("")
+                "DEEPSEEK" -> userPreferences.setDeepseekApiKey("")
+                "OPENROUTER" -> userPreferences.setOpenrouterApiKey("")
+                "ELEVENLABS" -> userPreferences.setElevenlabsApiKey("")
+                "AZURE" -> userPreferences.setAzureSpeechApiKey("")
+                "DEEPGRAM" -> userPreferences.setDeepgramApiKey("")
+            }
+            return@withContext Pair(true, "API Key cleared")
+        }
+
+        try {
+            when (providerName.uppercase()) {
+                "PEXELS" -> {
+                    val isValid = imageSearchManager.testPexelsKey(trimmed)
+                    if (isValid) {
+                        userPreferences.setPexelsApiKey(trimmed)
+                        Pair(true, "✅ Pexels API Key verified & saved!")
+                    } else {
+                        Pair(false, "❌ Invalid Pexels API Key")
+                    }
+                }
+                "GEMINI", "GROQ", "OPENAI", "DEEPSEEK", "OPENROUTER" -> {
+                    val aiEnum = try { AiServiceProvider.valueOf(providerName.uppercase()) } catch (_: Exception) { AiServiceProvider.GEMINI }
+                    val provider = providerRegistry.getProvider(aiEnum)
+                    val models = provider.fetchModels(trimmed)
+                    if (models.isNotEmpty()) {
+                        when (aiEnum) {
+                            AiServiceProvider.GEMINI -> userPreferences.setGeminiApiKey(trimmed)
+                            AiServiceProvider.GROQ -> userPreferences.setGroqApiKey(trimmed)
+                            AiServiceProvider.OPENAI -> userPreferences.setOpenAiApiKey(trimmed)
+                            AiServiceProvider.DEEPSEEK -> userPreferences.setDeepseekApiKey(trimmed)
+                            AiServiceProvider.OPENROUTER -> userPreferences.setOpenrouterApiKey(trimmed)
+                        }
+                        if (activeAiProvider.value == aiEnum) refreshAvailableModels()
+                        Pair(true, "✅ $providerName API Key verified & saved!")
+                    } else {
+                        Pair(false, "❌ Invalid $providerName API Key or No Models Found")
+                    }
+                }
+                "ELEVENLABS" -> {
+                    userPreferences.setElevenlabsApiKey(trimmed)
+                    Pair(true, "✅ ElevenLabs API Key saved!")
+                }
+                "AZURE" -> {
+                    userPreferences.setAzureSpeechApiKey(trimmed)
+                    Pair(true, "✅ Azure Speech API Key saved!")
+                }
+                "DEEPGRAM" -> {
+                    userPreferences.setDeepgramApiKey(trimmed)
+                    Pair(true, "✅ Deepgram API Key saved!")
+                }
+                else -> {
+                    Pair(false, "Unknown Provider")
+                }
+            }
+        } catch (e: Exception) {
+            Pair(false, "❌ Key Test Failed: ${e.localizedMessage ?: e.message}")
+        }
+    }
 
     val activeAiProvider: StateFlow<AiServiceProvider> = userPreferences.activeAiProvider
         .map { try { AiServiceProvider.valueOf(it) } catch (_: Exception) { AiServiceProvider.GEMINI } }

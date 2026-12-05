@@ -123,18 +123,11 @@ class ReviewViewModel @Inject constructor(
             }
             activeMethodsList = if (methods.isEmpty()) listOf(QuestionType.MULTIPLE_CHOICE) else methods
 
-            val maxCap = userPreferences.srsMaxDailyCap.first()
-            val prioritizeWeak = userPreferences.srsPrioritizeWeakWords.first()
             val allDueWords = repository.getDueWords(courseId).first()
+            val reviewStatesMap = repository.getAllReviewStatesRaw().associateBy { it.wordId }
+            val sortedWords = allDueWords.sortedBy { word -> reviewStatesMap[word.id]?.reps ?: 0 }
 
-            val sortedWords = if (prioritizeWeak) {
-                val reviewStatesMap = repository.getAllReviewStatesRaw().associateBy { it.wordId }
-                allDueWords.sortedBy { word -> reviewStatesMap[word.id]?.reps ?: 0 }
-            } else {
-                allDueWords.shuffled()
-            }
-
-            val dueWords = sortedWords.take(maxCap)
+            val dueWords = sortedWords
             
             if (dueWords.isEmpty()) {
                 _isFinished.value = true

@@ -250,6 +250,12 @@
     <string name="base_form_label">Kelime Kökü: %1$s</string>
     <string name="root_word_label">Düzeltme: %1$s</string>
 
+    <!-- Changelog v2.4.1 -->
+    <string name="changelog_v2_4_1_title">Sürüm 2.4.1 - Sadeleştirilmiş Ayarlar &amp; Özel Dil Seçim Ekranı</string>
+    <string name="changelog_v2_4_1_item_1">Özel Arayüz Dil Seçim Ekranı eklendi: Bayrak ikonlarıyla (🇹🇷 / 🇬🇧) 1 tıkla arayüz dilini değiştirin</string>
+    <string name="changelog_v2_4_1_item_2">Sadeleştirilmiş Ayarlar Düzeni: Gereksiz kalabalık ayarlar kaldırıldı ve ayarlar 3 temiz gruba toplandı</string>
+    <string name="changelog_v2_4_1_item_3">Otomatik Akıllı SRS Algoritması: SRS motoru artık zayıf kelimeleri yapay sınırlar olmadan varsayılan olarak otomatik öne alıyor</string>
+
     <!-- Changelog v2.4.0 -->
     <string name="changelog_v2_4_0_title">Sürüm 2.4.0 - Canlı Oda Düelloları, Firebase Bulut &amp; Keşfet Sekmesi</string>
     <string name="changelog_v2_4_0_item_1">Eşzamanlı Canlı Oda Düelloları eklendi: 4 haneli oda kodları veya QR kod ile anında canlı odalara katılın ve saliselik puan takibi yapın</string>

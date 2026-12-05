@@ -252,6 +252,12 @@
     <string name="base_form_label">Base Form: %1$s</string>
     <string name="root_word_label">Root Word: %1$s</string>
 
+    <!-- Changelog v2.4.1 -->
+    <string name="changelog_v2_4_1_title">Version 2.4.1 - Streamlined Settings &amp; Dedicated Language Selection</string>
+    <string name="changelog_v2_4_1_item_1">Added Dedicated App Language Modal: Change UI language seamlessly with flag icons (🇹🇷 / 🇬🇧)</string>
+    <string name="changelog_v2_4_1_item_2">Streamlined Settings Layout: Removed redundant sliders and grouped settings into 3 clean, uncluttered categories</string>
+    <string name="changelog_v2_4_1_item_3">Automatic SRS Optimization: SRS engine now automatically prioritizes weak words by default without artificial caps</string>
+
     <!-- Changelog v2.4.0 -->
     <string name="changelog_v2_4_0_title">Version 2.4.0 - Live Room Duels, Firebase Cloud &amp; Explore Decks</string>
     <string name="changelog_v2_4_0_item_1">Added Real-Time Live Room Duels: Create rooms with 4-digit codes or QR codes for simultaneous live battles with real-time score tracking</string>

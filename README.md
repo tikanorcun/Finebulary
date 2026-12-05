@@ -1,54 +1,67 @@
 # 📚 Finebulary
 
 ![Android](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white)
-![Kotlin](https://img.shields.io/badge/Kotlin-1.9+-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2+-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Firestore-FFCA28?style=flat-square&logo=firebase&logoColor=black)
+![Version](https://img.shields.io/badge/Version-2.4.1-blue?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)
 
-**Finebulary** is a modern, feature-rich vocabulary learning and language mastery application built for Android using Jetpack Compose and Material 3. It combines scientific spaced repetition, AI-powered course generation, AI micro-stories, offline idiom dictionaries, IELTS Academy reading passages, **P2P course sharing**, **frozen snapshot duels**, **home screen widgets**, and **gamified streak tracking** to supercharge your language learning journey.
+**Finebulary** is a modern, feature-rich vocabulary learning and language mastery application built for Android using Jetpack Compose and Material 3. It combines scientific spaced repetition, AI-powered course generation, AI micro-stories, offline idiom dictionaries, IELTS Academy reading passages, **real-time live room duels**, **Firebase Cloud Firestore community decks**, **in-app camera QR scanning**, **P2P course sharing**, and **gamified streak tracking** to supercharge your language learning journey.
+
+---
+
+## ✨ What's New in Version 2.4.1
+
+- ⚔️ **Real-Time Live Room Duels**: Create live duel rooms with 4-digit codes or QR codes for simultaneous real-time battles with live progress bar score tracking!
+- 🌐 **Firebase Cloud Firestore Integration**: Live community decks, admin-moderated course publishing (`isApproved`), and cloud-synced global leaderboards.
+- 📷 **In-App Camera QR Code Scanner**: Instant 0.2s camera scanning powered by CameraX and Google ML Kit Barcode Scanning.
+- ⚙️ **Streamlined Settings**: 3 clean categories (Appearance & Interface, Notifications & Feedback, Data & Services), dedicated Flag Language Selection Modal (`🇹🇷` / `🇬🇧`), and zero suffocating sliders.
+- 🎨 **Modern 2026 UX & Navigation**: Clean 3-tab layout (`[📝 Words]`, `[📁 My Decks]`, `[🌐 Explore]`) with a bottom action bar.
 
 ---
 
 ## ✨ Core Features & Capabilities
 
-### 🧠 Scientific Spaced Repetition (SRS)
-- **Scientific Review Algorithm**: Long-term memory retention using customizable SuperMemo/Anki-inspired SRS algorithms.
-- **Session Capping & Weak-Word Priority**: Configurable daily review caps (10..100 words) and weak-word prioritization to prevent review fatigue.
+### ⚔️ Real-Time Live Room Duels & Async Challenges
+- **Real-Time Live Rooms**: Create rooms with 4-digit codes or QR codes. Both players compete simultaneously in real-time with sub-second Firebase `addSnapshotListener` score bar sync!
+- **100% Fair Snapshot Packets**: Self-contained, immutable duel packets with deterministic random seeds (`seed`) ensuring identical question sequences for both players.
+- **Post-Duel Library Save**: Add challenge decks directly to your personal library with a single tap after any duel.
+
+### 🌐 Firebase Cloud Firestore & Global Leaderboards
+- **Live Community Deck Library**: Explore decks created by users worldwide in the `[🌐 Explore]` tab.
+- **Admin Moderation Queue**: Community submissions are stored safely (`isApproved: false`) until approved by the admin in Firebase Console (`isApproved: true`).
+- **Cloud-Synced Global Leaderboards**: Live real-time XP score tracking and 1-2-3 podium view for public & official decks.
+
+### 📷 In-App Camera QR Scanner
+- **CameraX + Google ML Kit**: Built-in camera scanner detects duel links and 4-digit room codes in 0.2 seconds.
+- **Universal Deep Linking**: Universal scheme `finebulary://duel?data=...` and fallback link support.
+
+### 🧠 Automatic Smart Spaced Repetition (SRS)
+- **Automatic Weak-Word Priority**: Algorithms automatically prioritize weak words (lower repetitions and lapse counts first) by default without requiring artificial daily caps or complex toggles.
 - **Multi-Modal Review Modes**: Multiple choice, spelling, pronunciation shadowing, writing, and word matching.
 
+### ⚙️ Streamlined Settings & Flag Language Selection Modal
+- **Dedicated Language Selection Modal**: Switch app interface language instantly between Turkish `🇹🇷` and English `🇬🇧` with flag icons.
+- **Clutter-Free 3-Section Layout**:
+  1. 🎨 **Appearance & Interface**: App Language, Folder Layout Style (Grid/List), Live Color Palette Swatches (Warm, Ocean, Forest, Night+, System), Dark Mode.
+  2. 🔔 **Notifications & Feedback**: Daily Reminder Time, Sound FX, and Haptic Feedback.
+  3. 💾 **Data, Services & About**: AI Keys Hub, Database Backup/Restore, Danger Zone, and Version Info (`v2.4.1`).
+
 ### 📚 Offline Idioms & Expression Engine
-- **Built-in Offline Dictionary**: Integrated 100% offline dictionary featuring 150+ common English idioms, phrasal verbs, and expressions (*e.g., "a load of waffle" -> "boş konuşma"*).
+- **Built-in Offline Dictionary**: Integrated 100% offline dictionary featuring 150+ common English idioms, phrasal verbs, and expressions.
 - **Multi-Meaning Translation Engine**: Queries dictionary parts-of-speech and alternative non-literal meanings without requiring cloud AI keys.
 
 ### 🎓 IELTS & Academy Reading Mode
-- **Card-Based Creation Wizard**: Guided CEFR level selector (`A1` to `C2`), category filters, and quick topic suggestions (*e.g., "Artificial Intelligence", "Climate Change"*).
-- **Dynamic 4-Step AI Generation**: Real-time progress pipeline displaying generation steps (*Vocabulary selection -> Reading passage -> Translations -> Comprehension exam questions*).
-- **Karaoke Reader & Sentence Shadowing**: Sentence-by-sentence reading highlights, adjustable speed controls (0.75x - 1.5x), and mic-based pronunciation shadowing with live accuracy scoring (%).
-
-### 📖 AI Micro-Stories & Contextual Learning
-- **AI Micro-Stories Generator**: Select words in any folder and let AI generate a short 3-sentence story with **bold target words** and native translations to boost contextual memory.
-- **Pexels Multi-Image Carousel**: Fetch and choose from up to 4 image options when adding or translating new words.
+- **Card-Based Creation Wizard**: Guided CEFR level selector (`A1` to `C2`), category filters, and quick topic suggestions.
+- **Karaoke Reader & Sentence Shadowing**: Sentence-by-sentence reading highlights, adjustable speed controls, and mic-based pronunciation shadowing with live accuracy scoring (%).
 
 ### 🤝 P2P Course Sharing & System File Association (`.finebulary`)
 - **P2P Decks & Course Export**: Share any vocabulary folder as a lightweight `.finebulary` file via WhatsApp, Telegram, or Email.
 - **System-Wide "Open With" Integration**: Tap any `.finebulary` package in external file managers or messengers to open Finebulary and auto-import instantly.
-- **Folder Migration**: Move single words or batch selections across folders/courses with an interactive destination picker dialog.
-
-### ⚔️ Rapid-Fire Frozen Snapshot Duels
-- **100% Fair Snapshot Packets**: Self-contained, immutable duel packets unaffected by folder edits or internet lag.
-- **Co-Op & Local QR Scanning**: Challenge friends side-by-side using instant QR code scanning or shareable challenge links with rich score summary cards.
-
-### ⚙️ Settings Hub & Live API Verification
-- **Automated API Key Testing**: Instant background connection test on "Save" for all AI, Image, and Voice providers with real-time status banners (*"✅ Verified & Saved"* / *"❌ Invalid Key"*).
-- **Settings Search Bar**: Instantly filter and jump to any setting by name.
-- **Live Color Palette Swatches**: Interactive color circles for Warm, Ocean, Forest, Night+ (True Black), and System dynamic accent colors.
 
 ### 💾 100% Complete Backup & Restore
 - **Full Database & Preference Backup**: Complete JSON export/import covering courses, words, SRS states, IELTS Academy reading passages, test answers, daily streaks, voice API keys, theme palettes, and study targets.
-
-### 📱 Home Screen Widgets & Gamification
-- **"Word of the Day" AppWidget**: Native Android home screen widget displaying daily vocabulary with tap-to-open integration.
-- **Gamified Streaks & Badges**: Stay motivated with daily active learning streaks (🔥) and unlockable achievement badges (*Streak Master*, *Vocab Hero*, *Duel Champion*, *IELTS Scholar*).
 
 ---
 
@@ -57,11 +70,12 @@
 - **UI Framework**: [Jetpack Compose](https://developer.android.com/jetpack/compose) & [Material 3](https://m3.material.io/)
 - **Architecture**: MVVM (Model-View-ViewModel) with Unidirectional Data Flow (UDF)
 - **Dependency Injection**: [Hilt](https://dagger.dev/hilt/)
+- **Cloud Database**: [Firebase Cloud Firestore](https://firebase.google.com/docs/firestore)
 - **Local Persistence**: [Room Library](https://developer.android.com/training/data-storage/room) & [DataStore Preferences](https://developer.android.com/topic/libraries/architecture/datastore)
+- **Camera & Scanning**: [CameraX](https://developer.android.com/training/camerax) & [Google ML Kit Barcode Scanning](https://developers.google.com/ml-kit/vision/barcode-scanning) & ZXing
 - **Asynchronous Operations**: [Kotlin Coroutines](https://kotlinlang.org/docs/coroutines-guide.html) & `StateFlow`
 - **Background Tasks**: [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)
 - **Networking**: [Retrofit](https://square.github.io/retrofit/) & Gson & OkHttp
-- **Widgets**: Android AppWidgetProvider Framework
 - **AI Integration**: Google Generative AI (Gemini SDK), OpenAI, Groq, DeepSeek & OpenRouter
 
 ---
@@ -70,12 +84,14 @@
 
 ### 🟢 What works WITHOUT API Keys?
 Core features work out-of-the-box for free:
+- Real-Time Live Room Duels & Async Challenges
+- Firebase Cloud Firestore Community Decks & Global Leaderboards
+- In-App Camera QR Code Scanning
 - 100% offline Idioms & Phrasal Verbs dictionary lookup
 - Free Google Translate & MyMemory translation & dictionary lookups
 - Manual vocabulary entry, editing, and folder migration
 - Full JSON backup and restore (courses, words, passages, streaks, settings)
 - P2P course sharing and importing (`.finebulary` files)
-- Rapid-fire frozen snapshot vocabulary duels with QR codes
 - Spaced repetition review sessions and daily statistics
 - Local Device TTS speech synthesis
 

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
@@ -480,8 +481,8 @@ class MainActivity : AppCompatActivity() {
                                 showGlobalCameraScanner = false
                                 if (qrData.contains("join_room") || (qrData.length == 4 && qrData.all { it.isDigit() })) {
                                     val code = try {
-                                        Uri.parse(qrData).getQueryParameter("code")
-                                    } catch (e: Exception) {
+                                        qrData.toUri().getQueryParameter("code")
+                                    } catch (_: Exception) {
                                         null
                                     } ?: Regex("code=([0-9]+)").find(qrData)?.groupValues?.getOrNull(1) ?: qrData.trim()
 

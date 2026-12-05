@@ -1,7 +1,6 @@
 package com.language.finebulary.ui.screens
 
 import android.content.Intent
-import android.widget.Toast
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,8 +60,6 @@ fun ApiKeysScreen(
     val availableModels by viewModel.availableModels.collectAsState()
     val selectedModel by viewModel.currentSelectedModel.collectAsState()
     val isRefreshing by viewModel.isRefreshingModels.collectAsState()
-
-    val keysSavedMsg = stringResource(R.string.keys_saved)
 
     Scaffold(
         topBar = {
@@ -597,19 +594,7 @@ fun ApiKeysScreen(
     }
 }
 
-@Composable
-fun RowScope.AiProviderChip(
-    provider: AiServiceProvider,
-    isSelected: Boolean,
-    onClick: (AiServiceProvider) -> Unit
-) {
-    FilterChip(
-        selected = isSelected,
-        onClick = { onClick(provider) },
-        label = { Text(provider.name.lowercase().replaceFirstChar { it.uppercase() }) },
-        modifier = Modifier.weight(1f)
-    )
-}
+
 
 @Composable
 fun ApiKeySection(

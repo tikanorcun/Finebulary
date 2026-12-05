@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -302,7 +302,7 @@ fun ReviewScreen(
                                     } else {
                                         // ULTRA-ROBUST UNDERLINE Logic
                                         val annotatedSentence = buildAnnotatedString {
-                                            val sentence = word.example!!
+                                            val sentence = word.example
                                             val target = word.front.trim()
                                             
                                             // 1. Try exact word boundary match with common English suffixes
@@ -489,7 +489,7 @@ fun ReviewScreen(
                                         TextButton(
                                             onClick = { viewModel.setCantTalkRightNow() }
                                         ) {
-                                            Icon(Icons.Default.VolumeOff, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
+                                            Icon(Icons.AutoMirrored.Filled.VolumeOff, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(6.dp))
                                             Text(stringResource(R.string.cant_talk_right_now), color = MaterialTheme.colorScheme.secondary)
                                         }
@@ -605,7 +605,7 @@ fun ReviewScreen(
 
                             LaunchedEffect(selectedOption) {
                                 if (selectedOption != null && questionType == QuestionType.MULTIPLE_CHOICE) {
-                                    delay(if (isInternalAnswerCorrect == true) 600 else 1000) 
+                                    delay(if (isInternalAnswerCorrect == true) 600L else 1000L) 
                                     viewModel.submitAnswer(selectedOption!!)
                                 }
                             }

@@ -2,9 +2,9 @@ package com.language.finebulary.util
 
 import android.app.DownloadManager
 import android.content.Context
-import android.net.Uri
 import android.os.Environment
 import android.widget.Toast
+import androidx.core.net.toUri
 import com.language.finebulary.BuildConfig
 import com.language.finebulary.data.api.GitHubApiService
 import com.language.finebulary.data.api.GitHubRelease
@@ -22,7 +22,7 @@ class UpdateManager @Inject constructor(
             val release = withContext(Dispatchers.IO) {
                 val releases = try {
                     gitHubApiService.getAllReleases()
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     null
                 }
                 releases?.firstOrNull() ?: gitHubApiService.getLatestRelease()
@@ -66,7 +66,7 @@ class UpdateManager @Inject constructor(
 
     fun downloadAndInstallApk(context: Context, apkUrl: String, releaseName: String) {
         try {
-            val request = DownloadManager.Request(Uri.parse(apkUrl))
+            val request = DownloadManager.Request(apkUrl.toUri())
                 .setTitle("Finebulary Update ($releaseName)")
                 .setDescription("Downloading latest version...")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)

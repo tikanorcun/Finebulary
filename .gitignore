@@ -15,4 +15,6 @@
 local.properties
 .artifacts
 .ollamassist
+google-services.json
+**/google-services.json
 

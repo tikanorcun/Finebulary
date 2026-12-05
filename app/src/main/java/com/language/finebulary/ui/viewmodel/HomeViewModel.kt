@@ -28,6 +28,7 @@ import com.language.finebulary.data.api.GitHubRelease
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -85,7 +86,7 @@ class HomeViewModel @Inject constructor(
         if (apkAsset != null) {
             updateManager.downloadAndInstallApk(context, apkAsset.browserDownloadUrl, release.tagName)
         } else if (!release.htmlUrl.isNullOrEmpty()) {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(release.htmlUrl))
+            val intent = Intent(Intent.ACTION_VIEW, release.htmlUrl.toUri())
             context.startActivity(intent)
         }
     }
@@ -542,7 +543,6 @@ class HomeViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun processIncomingWord(text: String) = viewModelScope.launch {
-        val detectedLang = detectLanguageUseCase(text) ?: "en"
         val recommendedCourse = getRecommendedCourseUseCase()
         
         // Klasör önerisi varsa doğrudan çeviriye başla ve sonucu bekle

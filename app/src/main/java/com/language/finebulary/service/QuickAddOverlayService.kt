@@ -99,6 +99,7 @@ class QuickAddOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwne
         return START_NOT_STICKY
     }
 
+    @Suppress("DEPRECATION")
     private fun showOverlay(sharedText: String) {
         if (composeView != null) return
 

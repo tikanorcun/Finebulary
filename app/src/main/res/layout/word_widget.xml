@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    android:background="#F5F5F5">
+    android:background="#F5F5F5"
+    tools:ignore="Overdraw">
 
     <TextView
         android:id="@+id/widget_title"
@@ -20,7 +22,8 @@
         android:id="@+id/widget_word_front"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Vocabulary"
+        android:text=""
+        tools:text="Vocabulary"
         android:textSize="20sp"
         android:textStyle="bold"
         android:textColor="#212121"
@@ -30,7 +33,8 @@
         android:id="@+id/widget_word_back"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Kelime dağarcığı"
+        android:text=""
+        tools:text="Kelime dağarcığı"
         android:textSize="14sp"
         android:textColor="#757575"
         android:layout_marginTop="2dp" />

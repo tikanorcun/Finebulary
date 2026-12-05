@@ -128,9 +128,7 @@ object CloudAudioPlayer {
             withContext(Dispatchers.Main) {
                 mediaPlayer = MediaPlayer().apply {
                     setDataSource(tempFile.absolutePath)
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                        playbackParams = playbackParams.setSpeed(speechRate)
-                    }
+                    playbackParams = playbackParams.setSpeed(speechRate)
                     prepare()
                     start()
                     setOnCompletionListener {

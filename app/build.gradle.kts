@@ -53,7 +53,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
-    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -98,18 +98,18 @@ dependencies {
     implementation(libs.firebase.firestore)
 
     // QR Code & Barcode Scanning
-    implementation("com.google.zxing:core:3.5.3")
-    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+    implementation(libs.zxing.core)
+    implementation(libs.mlkit.barcode.scanning)
 
     // CameraX & Guava Futures
-    implementation("androidx.camera:camera-camera2:1.3.4")
-    implementation("androidx.camera:camera-lifecycle:1.3.4")
-    implementation("androidx.camera:camera-view:1.3.4")
-    implementation("com.google.guava:guava:31.1-android")
-    implementation("androidx.concurrent:concurrent-futures-ktx:1.1.0")
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.guava)
+    implementation(libs.androidx.concurrent.futures.ktx)
 
     // Language Identification
-    implementation("com.google.mlkit:language-id:17.0.6")
+    implementation(libs.mlkit.language.id)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

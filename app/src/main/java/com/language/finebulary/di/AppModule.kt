@@ -72,7 +72,7 @@ object AppModule {
             .client(client)
             .addConverterFactory(retrofit2.converter.gson.GsonConverterFactory.create())
             .build()
-            .create(com.language.finebulary.data.api.PexelsApiService::class.java)
+            .create(PexelsApiService::class.java)
     }
 
     @Provides

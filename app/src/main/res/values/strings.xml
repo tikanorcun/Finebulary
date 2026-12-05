@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Finebulary</string>
     <string name="courses">My Decks</string>
     <string name="my_words">Words</string>
@@ -274,14 +274,14 @@
 
     <!-- Changelog v2.3.7 -->
     <string name="changelog_v2_3_7_title">Version 2.3.7 - Complete Backups, Offline Idioms &amp; UI Polish</string>
-    <string name="changelog_v2_3_7_item_1">Fixed Backup &amp; Restore engine: Academy reading passages, test progress, daily streaks, custom voice keys, theme colors, and study goals are now 100% backed up</string>
+    <string name="changelog_v2_3_7_item_1" formatted="false">Fixed Backup &amp; Restore engine: Academy reading passages, test progress, daily streaks, custom voice keys, theme colors, and study goals are now 100% backed up</string>
     <string name="changelog_v2_3_7_item_2">Added Built-in Offline Idiom &amp; Phrasal Verb Dictionary (150+ expressions like \"a load of waffle\" -&gt; \"boş konuşma\") with non-literal multi-meaning Google Translate lookup</string>
     <string name="changelog_v2_3_7_item_3">Redesigned Academy Creation Wizard with CEFR level pills, topic suggestions, and dynamic 4-step AI generation screen; cleaned up reading passage view</string>
     <string name="changelog_v2_3_7_item_4">Expanded Word input field to prevent text truncation by placing audio buttons as sleek AssistChips, added Move Words, and .finebulary system file association</string>
 
     <!-- Changelog v2.3.6 -->
     <string name="changelog_v2_3_6_title">Version 2.3.6 - Frozen Snapshot Duel &amp; Co-op Mode</string>
-    <string name="changelog_v2_3_6_item_1">Introduced Self-Contained Frozen Snapshot Duel Packets for 100% fair duels</string>
+    <string name="changelog_v2_3_6_item_1" formatted="false">Introduced Self-Contained Frozen Snapshot Duel Packets for 100% fair duels</string>
     <string name="changelog_v2_3_6_item_2">Added instant side-by-side QR Code scanning and challenge link sharing</string>
     <string name="changelog_v2_3_6_item_3">Added optional post-duel folder saving and interactive TTS &amp; sound feedback</string>
 
@@ -542,7 +542,7 @@
     <string name="scan_qr_code">Scan QR Code</string>
     <string name="save_to_my_library">📥 Add to Library</string>
     <string name="saved_to_library_success">Deck saved to your library!</string>
-    <string name="frozen_mode_info">Fair Match ✔️ (100% Equal Word Packet)</string>
+    <string name="frozen_mode_info" formatted="false">Fair Match ✔️ (100% Equal Word Packet)</string>
     <string name="coop_mastery_title">Team Mastery Score</string>
     <string name="both_wrong_words">🔴 Shared Weak Words</string>
     <string name="complementary_words_label">🤝 Complementary Words</string>

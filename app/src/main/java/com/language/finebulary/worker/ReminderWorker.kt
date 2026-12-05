@@ -83,11 +83,7 @@ class ReminderWorker @AssistedInject constructor(
             putExtra("SHOW_WORD_OVERLAY", true)
         }
 
-        val pendingIntentFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        } else {
-            PendingIntent.FLAG_UPDATE_CURRENT
-        }
+        val pendingIntentFlag = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
         val pendingIntent = PendingIntent.getActivity(applicationContext, word.id.toInt(), intent, pendingIntentFlag)
 
@@ -100,7 +96,7 @@ class ReminderWorker @AssistedInject constructor(
             applicationContext,
             (word.id * 2).toInt(),
             masterIntent,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE else PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val remindIntent = Intent(applicationContext, com.language.finebulary.service.NotificationActionReceiver::class.java).apply {
@@ -112,7 +108,7 @@ class ReminderWorker @AssistedInject constructor(
             applicationContext,
             (word.id * 2 + 1).toInt(),
             remindIntent,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE else PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val meaning = word.backsPacked.split("|").first().trim()
@@ -154,7 +150,7 @@ class ReminderWorker @AssistedInject constructor(
             applicationContext, 
             0, 
             intent, 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            PendingIntent.FLAG_IMMUTABLE
         )
 
         val notification = NotificationCompat.Builder(applicationContext, channelId)

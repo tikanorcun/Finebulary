@@ -1,6 +1,5 @@
 package com.language.finebulary.ui.screens
 
-import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -25,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,8 +49,6 @@ fun SettingsScreen(
     onNavigateToAbout: () -> Unit,
     onBack: () -> Unit
 ) {
-    val context = LocalContext.current
-
     val appLanguage by viewModel.appLanguage.collectAsState()
     val autoCloudBackup by viewModel.autoCloudBackup.collectAsState()
 

@@ -1,6 +1,7 @@
 package com.language.finebulary.util
 
 import android.net.Uri
+import androidx.core.net.toUri
 import android.util.Base64
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -74,7 +75,7 @@ object DuelChallengeManager {
             var raw = urlData.trim()
             if (raw.contains("data=")) {
                 val extracted = try {
-                    Uri.parse(raw).getQueryParameter("data")
+                    raw.toUri().getQueryParameter("data")
                 } catch (e: Exception) {
                     null
                 } ?: Regex("data=([a-zA-Z0-9_-]+)").find(raw)?.groupValues?.getOrNull(1)

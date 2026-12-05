@@ -511,6 +511,32 @@ class HomeViewModel @Inject constructor(
         .map { courses -> courses.filter { !it.course.isPersonal } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val userNickname: StateFlow<String> = userPreferences.userNickname
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
+
+    val userAvatar: StateFlow<String> = userPreferences.userAvatar
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "🦁")
+
+    val userUid: StateFlow<String> = userPreferences.userUid
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
+
+    fun saveUserProfile(nickname: String, avatar: String) = viewModelScope.launch {
+        userPreferences.setUserProfile(nickname, avatar)
+    }
+
+    fun importStarterDeck(deck: com.language.finebulary.data.model.StarterDeck, onResult: (Long) -> Unit) {
+        viewModelScope.launch {
+            val allCourses = repository.allCourses.first()
+            val existing = allCourses.find { it.name.equals(deck.name.trim(), ignoreCase = true) }
+            if (existing != null) {
+                onResult(existing.id)
+            } else {
+                val courseId = repository.importStarterDeck(deck)
+                onResult(courseId)
+            }
+        }
+    }
+
     val personalFolders: StateFlow<List<com.language.finebulary.data.model.CourseWithCount>> = repository.allCoursesWithCount
         .map { courses -> courses.filter { it.course.isPersonal } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

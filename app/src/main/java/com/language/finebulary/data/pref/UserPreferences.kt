@@ -64,6 +64,9 @@ class UserPreferences(private val context: Context) {
     private val TTS_SPEED_RATE_KEY = floatPreferencesKey("tts_speed_rate")
     private val CURRENT_STREAK_KEY = intPreferencesKey("current_streak")
     private val LAST_ACTIVE_DATE_KEY = stringPreferencesKey("last_active_date")
+    private val USER_NICKNAME_KEY = stringPreferencesKey("user_nickname")
+    private val USER_AVATAR_KEY = stringPreferencesKey("user_avatar")
+    private val USER_UID_KEY = stringPreferencesKey("user_uid")
 
     val themeMode: Flow<ThemeMode> = context.dataStore.data.map { p ->
         try { ThemeMode.valueOf(p[THEME_MODE_KEY] ?: ThemeMode.AUTO.name) } catch (e: Exception) { ThemeMode.AUTO }
@@ -124,6 +127,21 @@ class UserPreferences(private val context: Context) {
     val ttsSpeedRate: Flow<Float> = context.dataStore.data.map { it[TTS_SPEED_RATE_KEY] ?: 1.0f }
     val currentStreak: Flow<Int> = context.dataStore.data.map { it[CURRENT_STREAK_KEY] ?: 0 }
     val lastActiveDate: Flow<String?> = context.dataStore.data.map { it[LAST_ACTIVE_DATE_KEY] }
+    val userNickname: Flow<String> = context.dataStore.data.map { it[USER_NICKNAME_KEY] ?: "" }
+    val userAvatar: Flow<String> = context.dataStore.data.map { it[USER_AVATAR_KEY] ?: "🦁" }
+    val userUid: Flow<String> = context.dataStore.data.map { p ->
+        p[USER_UID_KEY] ?: "usr_${java.util.UUID.randomUUID().toString().take(6)}"
+    }
+
+    suspend fun setUserProfile(nickname: String, avatar: String) {
+        context.dataStore.edit { p ->
+            p[USER_NICKNAME_KEY] = nickname.trim()
+            p[USER_AVATAR_KEY] = avatar
+            if (p[USER_UID_KEY].isNullOrEmpty()) {
+                p[USER_UID_KEY] = "usr_${java.util.UUID.randomUUID().toString().take(6)}"
+            }
+        }
+    }
 
     suspend fun setThemeMode(mode: ThemeMode) { context.dataStore.edit { it[THEME_MODE_KEY] = mode.name } }
     suspend fun setAppThemeColor(color: AppThemeColor) { context.dataStore.edit { it[APP_THEME_COLOR_KEY] = color.name } }

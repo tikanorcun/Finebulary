@@ -1,5 +1,6 @@
 package com.language.finebulary.util
 
+import android.net.Uri
 import android.util.Base64
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -70,7 +71,19 @@ object DuelChallengeManager {
 
     fun decodePacketFromUrlData(urlData: String): DuelChallengePacket? {
         return try {
-            val raw = urlData.trim()
+            var raw = urlData.trim()
+            if (raw.contains("data=")) {
+                val extracted = try {
+                    Uri.parse(raw).getQueryParameter("data")
+                } catch (e: Exception) {
+                    null
+                } ?: Regex("data=([a-zA-Z0-9_-]+)").find(raw)?.groupValues?.getOrNull(1)
+
+                if (!extracted.isNullOrBlank()) {
+                    raw = extracted.trim()
+                }
+            }
+
             if (raw.startsWith("z_")) {
                 val clean = raw.removePrefix("z_")
                 val bytes = Base64.decode(clean, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)

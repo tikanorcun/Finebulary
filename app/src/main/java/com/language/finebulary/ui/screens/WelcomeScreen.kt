@@ -31,27 +31,29 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.language.finebulary.R
-import com.language.finebulary.data.pref.ThemeMode
-import com.language.finebulary.ui.components.DailyGoalRing
 import com.language.finebulary.ui.components.ConfettiView
-import com.language.finebulary.ui.components.getLanguageEmoji
 import com.language.finebulary.ui.viewmodel.HomeViewModel
-import com.language.finebulary.ui.viewmodel.TranslationState
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WelcomeScreen(
     viewModel: HomeViewModel,
     onNavigateToCourses: () -> Unit,
     onNavigateToMyWords: () -> Unit,
+    onNavigateToGlobalCourses: () -> Unit,
     onNavigateToIelts: () -> Unit,
-    onNavigateToSettings: () -> Unit
+    onNavigateToSettings: () -> Unit,
+    onStartQrScan: () -> Unit
 ) {
     val todayProgress by viewModel.todayProgress.collectAsState()
     val dailyGoal by viewModel.dailyGoal.collectAsState()
     
     val importedCourses by viewModel.importedCourses.collectAsState()
     val personalFolders by viewModel.personalFolders.collectAsState()
-    
+
+    val userNickname by viewModel.userNickname.collectAsState()
+    val userAvatar by viewModel.userAvatar.collectAsState()
+
     val totalWords = (importedCourses + personalFolders).sumOf { it.wordCount }
     val totalStreaks = (importedCourses + personalFolders).sumOf { it.course.currentStreak }
 
@@ -120,22 +122,38 @@ fun WelcomeScreen(
                     .padding(horizontal = 24.dp, vertical = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Branding Header at the very top
+                // Branding Header
                 Spacer(modifier = Modifier.statusBarsPadding())
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.displayMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                
-                Spacer(modifier = Modifier.height(32.dp))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.displayMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center
+                    )
+                    if (userNickname.isNotBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "${if (userAvatar.isBlank()) "🦁" else userAvatar} @$userNickname",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.secondary,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(28.dp))
 
                 // QUICK STATS RIBBON
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
                 ) {
                     Row(
@@ -178,7 +196,7 @@ fun WelcomeScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // Hero Action Cards
+                // HERO ACTION CARDS
                 WelcomeHeroCard(
                     title = stringResource(R.string.courses),
                     subtitle = stringResource(R.string.courses_subtitle),
@@ -188,7 +206,7 @@ fun WelcomeScreen(
                     onClick = onNavigateToCourses
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 WelcomeHeroCard(
                     title = stringResource(R.string.my_words),
@@ -199,12 +217,12 @@ fun WelcomeScreen(
                     onClick = onNavigateToMyWords
                 )
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(28.dp))
 
-                // Special Mode Section
+                // Special Mode Section (IELTS Academy)
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally // Center aligned as requested
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
                         text = stringResource(R.string.special_mode),
@@ -213,7 +231,7 @@ fun WelcomeScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
-                    
+
                     WelcomeSpecialCard(
                         title = stringResource(R.string.ielts_academy),
                         subtitle = stringResource(R.string.ielts_academy_desc),
@@ -224,13 +242,80 @@ fun WelcomeScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // Bottom Settings
+                // 1. ACTION BUTTONS ROW (Keşfet & Tara - Separated with 1-word labels, placed above settings)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // 🌐 Keşfet
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.clickable { onNavigateToGlobalCourses() }
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(56.dp),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            tonalElevation = 2.dp
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Public,
+                                    contentDescription = "Keşfet",
+                                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "Keşfet",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    // 📷 Tara (QR Okut)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.clickable { onStartQrScan() }
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(56.dp),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            tonalElevation = 2.dp
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.QrCodeScanner,
+                                    contentDescription = "Tara",
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "Tara",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(28.dp))
+
+                // 2. SETTINGS BUTTON (Below at bottom, separate)
                 IconButton(
                     onClick = onNavigateToSettings,
                     modifier = Modifier
-                        .size(60.dp)
+                        .size(48.dp)
                         .background(
-                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                             shape = CircleShape
                         )
                 ) {
@@ -238,7 +323,7 @@ fun WelcomeScreen(
                         imageVector = Icons.Default.Settings,
                         contentDescription = stringResource(R.string.settings),
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
@@ -252,7 +337,7 @@ fun StatItem(icon: ImageVector, value: String, label: String, color: Color, onCl
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = if (onClick != null) Modifier.clickable { onClick() } else Modifier
     ) {
-        Icon(icon, null, tint = color, modifier = Modifier.size(24.dp))
+        Icon(icon, null, tint = color, modifier = Modifier.size(22.dp))
         Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
     }
@@ -262,7 +347,7 @@ fun StatItem(icon: ImageVector, value: String, label: String, color: Color, onCl
 fun GoalOptionCard(label: String, isSelected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     OutlinedCard(
         onClick = onClick,
-        modifier = modifier.height(60.dp),
+        modifier = modifier.height(56.dp),
         border = BorderStroke(
             width = if (isSelected) 2.dp else 1.dp,
             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
@@ -428,7 +513,7 @@ fun WelcomeHeroCard(
                     color = contentColor.copy(alpha = 0.7f)
                 )
             }
-            
+
             if (!isWip) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,

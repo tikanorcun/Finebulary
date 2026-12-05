@@ -54,11 +54,18 @@ fun CourseDetailsScreen(
     onReviewClick: (String, String) -> Unit,
     onStartDuel: () -> Unit,
     onAddClick: (() -> Unit)? = null,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onStartLiveDuel: ((roomCode: String, isHost: Boolean) -> Unit)? = null
 ) {
     val words by viewModel.getWordsForCourse(course.id).collectAsState(initial = emptyList())
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val userNickname by viewModel.userNickname.collectAsState()
+    val userAvatar by viewModel.userAvatar.collectAsState()
+    val userUid by viewModel.userUid.collectAsState()
+    var selectedTabIndex by remember { mutableIntStateOf(0) }
+    var showProfileSetupDialog by remember { mutableStateOf(false) }
+
     var selectedWordForDetails by remember { mutableStateOf<Word?>(null) }
     var wordToEdit by remember { mutableStateOf<Word?>(null) }
     var showReviewConfig by remember { mutableStateOf(false) }
@@ -67,6 +74,10 @@ fun CourseDetailsScreen(
     var showMicroStoryDialog by remember { mutableStateOf(false) }
     var showMoveDialog by remember { mutableStateOf(false) }
     var showChallengeDialog by remember { mutableStateOf(false) }
+    var showPublishDialog by remember { mutableStateOf(false) }
+    var showLiveLobbyDialog by remember { mutableStateOf(false) }
+    var activeLiveRoomCode by remember { mutableStateOf<String?>(null) }
+    var showJoinRoomDialog by remember { mutableStateOf(false) }
     var showQrDialog by remember { mutableStateOf(false) }
     var qrBitmapState by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     var wordsToMove by remember { mutableStateOf<List<Word>>(emptyList()) }
@@ -306,6 +317,15 @@ fun CourseDetailsScreen(
                                 )
                                 HorizontalDivider()
                                 DropdownMenuItem(
+                                    text = { Text("🌐 Toplulukta Yayınla") },
+                                    leadingIcon = { Icon(Icons.Default.Public, null) },
+                                    onClick = {
+                                        showMoreMenu = false
+                                        showPublishDialog = true
+                                    }
+                                )
+                                HorizontalDivider()
+                                DropdownMenuItem(
                                     text = { Text(stringResource(R.string.restart_progress)) },
                                     leadingIcon = { Icon(Icons.Default.Refresh, null) },
                                     onClick = {
@@ -396,7 +416,40 @@ fun CourseDetailsScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            if (words.isNotEmpty()) {
+            if (!course.isPersonal) {
+                TabRow(
+                    selectedTabIndex = selectedTabIndex,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Tab(
+                        selected = selectedTabIndex == 0,
+                        onClick = { selectedTabIndex = 0 },
+                        text = { Text(stringResource(R.string.words_tab), fontWeight = FontWeight.Bold) }
+                    )
+                    Tab(
+                        selected = selectedTabIndex == 1,
+                        onClick = {
+                            if (userNickname.isBlank()) {
+                                showProfileSetupDialog = true
+                            }
+                            selectedTabIndex = 1
+                        },
+                        text = { Text(stringResource(R.string.leaderboard_tab), fontWeight = FontWeight.Bold) }
+                    )
+                }
+            }
+
+            if (!course.isPersonal && selectedTabIndex == 1) {
+                CourseLeaderboardView(
+                    courseName = course.name,
+                    currentUserUid = userUid,
+                    currentUserNickname = userNickname,
+                    currentUserAvatar = userAvatar,
+                    userXp = words.size * 25 + 150,
+                    onChangeProfile = { showProfileSetupDialog = true }
+                )
+            } else {
+                if (words.isNotEmpty()) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
@@ -457,7 +510,44 @@ fun CourseDetailsScreen(
                     }
                 }
             }
+            }
         }
+    }
+
+    if (showProfileSetupDialog) {
+        com.language.finebulary.ui.components.UserProfileDialog(
+            initialNickname = userNickname,
+            initialAvatar = userAvatar,
+            onSave = { nickname, avatar ->
+                viewModel.saveUserProfile(nickname, avatar)
+                showProfileSetupDialog = false
+            },
+            onDismiss = { showProfileSetupDialog = false }
+        )
+    }
+
+    if (showPublishDialog) {
+        com.language.finebulary.ui.components.PublishCommunityCourseDialog(
+            courseName = course.name,
+            defaultCreatorName = userNickname,
+            onPublish = { description, iconEmoji, creatorName ->
+                com.language.finebulary.util.LeaderboardManager.publishCourseToCommunity(
+                    courseName = course.name,
+                    description = description,
+                    iconEmoji = iconEmoji,
+                    creatorName = creatorName,
+                    words = words
+                ) { success ->
+                    if (success) {
+                        Toast.makeText(context, "Klasörünüz Firebase sunucusuna gönderildi! Onaylandıktan sonra 'Topluluk' alanında yayınlanacaktır. ⏳", Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(context, "Firebase yükleme hatası! Lütfen Firebase Konsolunda Firestore Database Kurallarınızı (Rules) kontrol edin.", Toast.LENGTH_LONG).show()
+                    }
+                }
+                showPublishDialog = false
+            },
+            onDismiss = { showPublishDialog = false }
+        )
     }
     
     if (showReviewConfig) {
@@ -539,7 +629,7 @@ fun CourseDetailsScreen(
                             scope.launch {
                                 val packet = com.language.finebulary.util.DuelChallengeManager.createPacket(course.name, words)
                                 val urlData = com.language.finebulary.util.DuelChallengeManager.encodePacketToUrlData(packet)
-                                val longUrl = "https://tikanorcun.github.io/Finebulary/duel?data=$urlData"
+                                val longUrl = "https://tikanorcun.github.io/Finebulary/?data=$urlData"
                                 val shortUrl = com.language.finebulary.util.DuelChallengeManager.shortenUrl(longUrl)
                                 val shareMsg = "⚔️ Finebulary '${course.name}' Düellosuna davet edildin!\nDoğrudan katılmak için tıkla: $shortUrl"
 
@@ -563,7 +653,7 @@ fun CourseDetailsScreen(
                             showChallengeDialog = false
                             val packet = com.language.finebulary.util.DuelChallengeManager.createPacket(course.name, words)
                             val urlData = com.language.finebulary.util.DuelChallengeManager.encodePacketToUrlData(packet)
-                            val challengeUrl = "https://tikanorcun.github.io/Finebulary/duel?data=$urlData"
+                            val challengeUrl = "finebulary://duel?data=$urlData"
                             qrBitmapState = com.language.finebulary.util.QrCodeGenerator.generateQrCodeBitmap(challengeUrl)
                             showQrDialog = true
                         },
@@ -577,13 +667,52 @@ fun CourseDetailsScreen(
                     ElevatedButton(
                         onClick = {
                             showChallengeDialog = false
+                            val creatorName = if (userNickname.isBlank()) "Host" else userNickname
+                            val avatar = if (userAvatar.isBlank()) "🦁" else userAvatar
+                            com.language.finebulary.util.LiveRoomManager.createRoom(
+                                courseName = course.name,
+                                words = words,
+                                hostName = creatorName,
+                                hostAvatar = avatar,
+                                hostUid = userUid
+                            ) { createdRoomCode ->
+                                if (createdRoomCode != null) {
+                                    activeLiveRoomCode = createdRoomCode
+                                    showLiveLobbyDialog = true
+                                } else {
+                                    Toast.makeText(context, "Oda oluşturulamadı!", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.SportsEsports, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("⚔️ Canlı Oda Kur (Aynı Anda Kapış)")
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            showChallengeDialog = false
+                            showJoinRoomDialog = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.VpnKey, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("🔑 Canlı Odaya Katıl")
+                    }
+
+                    TextButton(
+                        onClick = {
+                            showChallengeDialog = false
                             onStartDuel()
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Default.PlayArrow, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("⚡ Hemen Kendin Oyna")
+                        Text("⚡ Solo Zaman Karşı Oyna")
                     }
                 }
             },
@@ -625,6 +754,71 @@ fun CourseDetailsScreen(
                 Button(onClick = { showQrDialog = false }) {
                     Text(stringResource(R.string.close))
                 }
+            }
+        )
+    }
+
+    if (showLiveLobbyDialog && activeLiveRoomCode != null) {
+        com.language.finebulary.ui.components.LiveLobbyDialog(
+            roomCode = activeLiveRoomCode!!,
+            isHost = true,
+            onStartGame = { room ->
+                showLiveLobbyDialog = false
+                if (onStartLiveDuel != null) {
+                    onStartLiveDuel(room.roomCode, true)
+                }
+            },
+            onDismiss = { showLiveLobbyDialog = false }
+        )
+    }
+
+    if (showJoinRoomDialog) {
+        var roomCodeInput by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showJoinRoomDialog = false },
+            title = { Text("🔑 Canlı Odaya Katıl", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Arkadaşınızın verdiği 4 haneli Oda Kodunu girin:")
+                    OutlinedTextField(
+                        value = roomCodeInput,
+                        onValueChange = { roomCodeInput = it.take(6) },
+                        label = { Text("Oda Kodu (Ör: 4829)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (roomCodeInput.isNotBlank()) {
+                            val guestName = if (userNickname.isBlank()) "Guest" else userNickname
+                            val guestAvatar = if (userAvatar.isBlank()) "🦊" else userAvatar
+                            com.language.finebulary.util.LiveRoomManager.joinRoom(
+                                roomCode = roomCodeInput,
+                                guestName = guestName,
+                                guestAvatar = guestAvatar,
+                                guestUid = userUid
+                            ) { success ->
+                                if (success) {
+                                    showJoinRoomDialog = false
+                                    if (onStartLiveDuel != null) {
+                                        onStartLiveDuel(roomCodeInput, false)
+                                    }
+                                } else {
+                                    Toast.makeText(context, "Geçersiz veya kapalı Oda Kodu!", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    },
+                    enabled = roomCodeInput.isNotBlank()
+                ) {
+                    Text("Odaya Katıl")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showJoinRoomDialog = false }) { Text("İptal") }
             }
         )
     }
@@ -715,5 +909,207 @@ fun WordRowItem(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun CourseLeaderboardView(
+    courseName: String,
+    currentUserUid: String,
+    currentUserNickname: String,
+    currentUserAvatar: String,
+    userXp: Int,
+    onChangeProfile: () -> Unit
+) {
+    val entries = remember(courseName, currentUserUid, currentUserNickname, currentUserAvatar, userXp) {
+        com.language.finebulary.util.LeaderboardManager.getCourseLeaderboard(
+            globalId = courseName,
+            currentUserUid = currentUserUid,
+            currentUserNickname = currentUserNickname,
+            currentUserAvatar = currentUserAvatar,
+            userXp = userXp
+        )
+    }
+
+    val top3 = entries.take(3)
+    val rest = if (entries.size > 3) entries.subList(3, entries.size) else emptyList()
+    val userEntry = entries.find { it.userUid == currentUserUid }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Change profile bar
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = if (currentUserAvatar.isBlank()) "🦁" else currentUserAvatar, fontSize = 24.sp)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = if (currentUserNickname.isBlank()) "Kullanıcı" else currentUserNickname,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            TextButton(onClick = onChangeProfile) {
+                Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Profili Düzenle")
+            }
+        }
+
+        // Podium for Top 3
+        if (top3.isNotEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    // 2nd Place (Silver)
+                    if (top3.size > 1) {
+                        PodiumColumn(entry = top3[1], crownEmoji = "🥈", color = Color(0xFFC0C0C0), height = 90.dp)
+                    }
+                    // 1st Place (Gold)
+                    PodiumColumn(entry = top3[0], crownEmoji = "🥇", color = Color(0xFFFFD700), height = 110.dp)
+                    // 3rd Place (Bronze)
+                    if (top3.size > 2) {
+                        PodiumColumn(entry = top3[2], crownEmoji = "🥉", color = Color(0xFFCD7F32), height = 80.dp)
+                    }
+                }
+            }
+        }
+
+        // Ranks 4+
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(rest) { entry ->
+                val isMe = entry.userUid == currentUserUid
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isMe) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surface
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "#${entry.rank}",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.width(36.dp)
+                            )
+                            Text(text = entry.avatar, fontSize = 22.sp)
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                text = entry.displayName,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (isMe) FontWeight.ExtraBold else FontWeight.SemiBold
+                            )
+                        }
+                        Text(
+                            text = "${entry.pointsXP} XP",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                }
+            }
+        }
+
+        // Pinned Bottom User Rank Bar
+        if (userEntry != null) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = userEntry.avatar, fontSize = 24.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Column {
+                            Text(
+                                text = stringResource(R.string.your_rank_fmt, userEntry.rank, userEntry.pointsXP),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                            if (userEntry.rank > 1) {
+                                val aheadEntry = entries.getOrNull(userEntry.rank - 2)
+                                if (aheadEntry != null) {
+                                    val diff = aheadEntry.pointsXP - userEntry.pointsXP + 10
+                                    Text(
+                                        text = stringResource(R.string.xp_diff_fmt, userEntry.rank - 1, diff),
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Icon(Icons.Default.EmojiEvents, contentDescription = null, modifier = Modifier.size(32.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PodiumColumn(entry: com.language.finebulary.data.model.LeaderboardEntry, crownEmoji: String, color: Color, height: androidx.compose.ui.unit.Dp) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Bottom
+    ) {
+        Text(text = crownEmoji, fontSize = 24.sp)
+        Text(text = entry.avatar, fontSize = 28.sp)
+        Text(
+            text = entry.displayName.take(10),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
+        )
+        Text(
+            text = "${entry.pointsXP} XP",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.secondary
+        )
+        Spacer(Modifier.height(4.dp))
+        Surface(
+            modifier = Modifier
+                .width(60.dp)
+                .height(height),
+            color = color.copy(alpha = 0.8f),
+            shape = MaterialTheme.shapes.small
+        ) {}
     }
 }

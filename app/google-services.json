@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "781529355089",
+    "project_id": "finebulary",
+    "storage_bucket": "finebulary.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:781529355089:android:c23fbb9b8476373565b970",
+        "android_client_info": {
+          "package_name": "com.language.finebulary"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD3ML0Fs1TqcTfiLo5OB35-Axcq_7DyIB8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

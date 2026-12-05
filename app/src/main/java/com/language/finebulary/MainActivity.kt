@@ -210,6 +210,9 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     var activeChallengePacket by remember { mutableStateOf<com.language.finebulary.data.model.DuelChallengePacket?>(null) }
+                    var activeLiveRoomCode by remember { mutableStateOf<String?>(null) }
+                    var isLiveHost by remember { mutableStateOf(true) }
+                    var showGlobalCameraScanner by remember { mutableStateOf(false) }
 
                     LaunchedEffect(intent) {
                         val uri = intent?.data
@@ -283,12 +286,22 @@ class MainActivity : AppCompatActivity() {
                                             restoreState = true
                                         }
                                     },
+                                    onNavigateToGlobalCourses = {
+                                        navController.navigate("global_courses") {
+                                            popUpTo("welcome") { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
                                     onNavigateToIelts = {
                                         homeViewModel.exitIelts()
                                         navController.navigate("ielts_reading")
                                     },
                                     onNavigateToSettings = { 
                                         navController.navigate("settings") 
+                                    },
+                                    onStartQrScan = {
+                                        showGlobalCameraScanner = true
                                     }
                                 )
                             }
@@ -298,11 +311,16 @@ class MainActivity : AppCompatActivity() {
                                     courses = importedCourses,
                                     viewModel = homeViewModel,
                                     isPersonalMode = false,
+                                    isGlobalMode = false,
                                     onCourseClick = { course ->
                                         selectedCourse = course
                                         navController.navigate("details")
                                     },
-                                    onNavigateToApiKeys = { navController.navigate("settings_api_keys") }
+                                    onNavigateToApiKeys = { navController.navigate("settings_api_keys") },
+                                    onStartDuelChallenge = { packet ->
+                                        activeChallengePacket = packet
+                                        navController.navigate("duel_challenge")
+                                    }
                                 )
                             }
                             composable("my_vocabulary") {
@@ -311,11 +329,34 @@ class MainActivity : AppCompatActivity() {
                                     courses = personalFolders,
                                     viewModel = homeViewModel,
                                     isPersonalMode = true,
+                                    isGlobalMode = false,
                                     onCourseClick = { course ->
                                         selectedCourse = course
                                         navController.navigate("details")
                                     },
-                                    onNavigateToApiKeys = { navController.navigate("settings_api_keys") }
+                                    onNavigateToApiKeys = { navController.navigate("settings_api_keys") },
+                                    onStartDuelChallenge = { packet ->
+                                        activeChallengePacket = packet
+                                        navController.navigate("duel_challenge")
+                                    }
+                                )
+                            }
+                            composable("global_courses") {
+                                HomeScreen(
+                                    title = stringResource(R.string.global_courses_title),
+                                    courses = emptyList(),
+                                    viewModel = homeViewModel,
+                                    isPersonalMode = false,
+                                    isGlobalMode = true,
+                                    onCourseClick = { course ->
+                                        selectedCourse = course
+                                        navController.navigate("details")
+                                    },
+                                    onNavigateToApiKeys = { navController.navigate("settings_api_keys") },
+                                    onStartDuelChallenge = { packet ->
+                                        activeChallengePacket = packet
+                                        navController.navigate("duel_challenge")
+                                    }
                                 )
                             }
                             composable(
@@ -370,7 +411,12 @@ class MainActivity : AppCompatActivity() {
                                         },
                                         onStartDuel = { navController.navigate("duel") },
                                         onAddClick = { showAddWordDialog = true },
-                                        onBack = { navController.popBackStack() }
+                                        onBack = { navController.popBackStack() },
+                                        onStartLiveDuel = { code, isHost ->
+                                            activeLiveRoomCode = code
+                                            isLiveHost = isHost
+                                            navController.navigate("live_duel")
+                                        }
                                     )
                                 }
                             }
@@ -387,6 +433,16 @@ class MainActivity : AppCompatActivity() {
                                 activeChallengePacket?.let { packet ->
                                     DuelChallengeScreen(
                                         packet = packet,
+                                        viewModel = homeViewModel,
+                                        onBack = { navController.popBackStack() }
+                                    )
+                                }
+                            }
+                            composable("live_duel") {
+                                activeLiveRoomCode?.let { code ->
+                                    LiveDuelScreen(
+                                        roomCode = code,
+                                        isHost = isLiveHost,
                                         viewModel = homeViewModel,
                                         onBack = { navController.popBackStack() }
                                     )
@@ -416,6 +472,49 @@ class MainActivity : AppCompatActivity() {
                                 )
                             }
                         }
+                    }
+
+                    if (showGlobalCameraScanner) {
+                        com.language.finebulary.ui.components.QrCameraScannerDialog(
+                            onQrScanned = { qrData ->
+                                showGlobalCameraScanner = false
+                                if (qrData.contains("join_room") || (qrData.length == 4 && qrData.all { it.isDigit() })) {
+                                    val code = try {
+                                        Uri.parse(qrData).getQueryParameter("code")
+                                    } catch (e: Exception) {
+                                        null
+                                    } ?: Regex("code=([0-9]+)").find(qrData)?.groupValues?.getOrNull(1) ?: qrData.trim()
+
+                                    val guestName = homeViewModel.userNickname.value
+                                    val guestAvatar = homeViewModel.userAvatar.value
+                                    val guestUid = homeViewModel.userUid.value
+
+                                    com.language.finebulary.util.LiveRoomManager.joinRoom(
+                                        roomCode = code,
+                                        guestName = guestName,
+                                        guestAvatar = guestAvatar,
+                                        guestUid = guestUid
+                                    ) { success ->
+                                        if (success) {
+                                            activeLiveRoomCode = code
+                                            isLiveHost = false
+                                            navController.navigate("live_duel")
+                                        } else {
+                                            Toast.makeText(this, "Geçersiz veya kapalı Oda Kodu!", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                } else {
+                                    val packet = com.language.finebulary.util.DuelChallengeManager.decodePacketFromUrlData(qrData)
+                                    if (packet != null) {
+                                        activeChallengePacket = packet
+                                        navController.navigate("duel_challenge")
+                                    } else {
+                                        Toast.makeText(this, "Geçersiz QR Kod!", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            },
+                            onDismiss = { showGlobalCameraScanner = false }
+                        )
                     }
 
                     if (showFolderPicker && incomingText != null) {

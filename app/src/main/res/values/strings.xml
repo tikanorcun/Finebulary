@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Finebulary</string>
-    <string name="courses">Courses</string>
-    <string name="my_words">My Words</string>
+    <string name="courses">My Decks</string>
+    <string name="my_words">Words</string>
     <string name="add_course">Add Course</string>
     <string name="new_course">New Course</string>
     <string name="course_name">Course Name</string>
@@ -251,6 +251,13 @@
     <string name="did_you_mean">Did you mean: %1$s?</string>
     <string name="base_form_label">Base Form: %1$s</string>
     <string name="root_word_label">Root Word: %1$s</string>
+
+    <!-- Changelog v2.4.0 -->
+    <string name="changelog_v2_4_0_title">Version 2.4.0 - Live Room Duels, Firebase Cloud &amp; Explore Decks</string>
+    <string name="changelog_v2_4_0_item_1">Added Real-Time Live Room Duels: Create rooms with 4-digit codes or QR codes for simultaneous live battles with real-time score tracking</string>
+    <string name="changelog_v2_4_0_item_2">Added Firebase Cloud Firestore Integration: Live community decks, course publishing with admin approval, and cloud-synced global leaderboards</string>
+    <string name="changelog_v2_4_0_item_3">Added In-App Camera QR Scanner: Instant 0.2s camera scanning with CameraX and Google ML Kit Barcode Scanning</string>
+    <string name="changelog_v2_4_0_item_4">UX &amp; Navigation Redesign: Clean 3-tab layout ([Words], [My Decks], [Explore]), new action bar, and punchy 2026 UX microcopy</string>
 
     <!-- Changelog v2.3.8 -->
     <string name="changelog_v2_3_8_title">Version 2.3.8 - Auto API Testing, Settings Hub Redesign &amp; UI Polish</string>
@@ -522,17 +529,30 @@
     <string name="no_folders_available">No other folders available</string>
     <string name="current_folder">Current Folder</string>
     <string name="words_moved_success">Moved %1$d word(s) to %2$s</string>
-    <string name="start_coop_duel">🤝 Duel &amp; Co-op Study</string>
-    <string name="challenge_packet_title">⚔️ Duel &amp; Co-op Packet</string>
+    <string name="start_coop_duel">⚔️ Challenge</string>
+    <string name="challenge_packet_title">⚔️ Challenge Packet</string>
     <string name="share_duel_qr">Show QR Code</string>
     <string name="share_duel_link">Share Challenge Link</string>
     <string name="scan_qr_code">Scan QR Code</string>
-    <string name="save_to_my_library">📥 Save Folder to My Library</string>
-    <string name="saved_to_library_success">Folder saved to your library!</string>
-    <string name="frozen_mode_info">ℹ️ Playing with a frozen word snapshot for 100% fair duel.</string>
+    <string name="save_to_my_library">📥 Add to Library</string>
+    <string name="saved_to_library_success">Deck saved to your library!</string>
+    <string name="frozen_mode_info">Fair Match ✔️ (100% Equal Word Packet)</string>
     <string name="coop_mastery_title">Team Mastery Score</string>
     <string name="both_wrong_words">🔴 Shared Weak Words</string>
     <string name="complementary_words_label">🤝 Complementary Words</string>
     <string name="both_mastered_words">🟢 Both Mastered Words</string>
     <string name="coop_summary_title">🎯 Session Analysis &amp; Comparison</string>
+    <string name="global_courses_title">🌐 Explore</string>
+    <string name="global_courses_subtitle">Explore community decks, collect XP, and join the league!</string>
+    <string name="leaderboard_tab">🏆 Leaderboard</string>
+    <string name="words_tab">📖 Words</string>
+    <string name="setup_profile_title">👤 Create Your Profile</string>
+    <string name="setup_profile_desc">Pick your nickname and avatar to compete in leaderboards and duels!</string>
+    <string name="enter_nickname_hint">Your Nickname (e.g. WordHunter34)</string>
+    <string name="choose_avatar_label">Choose Your Avatar:</string>
+    <string name="save_profile_button">Save Profile &amp; Join Battle</string>
+    <string name="your_rank_fmt">Your Rank: #%1$d | %2$d XP</string>
+    <string name="xp_diff_fmt">Only %2$d XP away from rank #%1$d!</string>
+    <string name="add_to_my_courses">Add to Library</string>
+    <string name="official_badge">Editor\'s Choice ✨</string>
 </resources>

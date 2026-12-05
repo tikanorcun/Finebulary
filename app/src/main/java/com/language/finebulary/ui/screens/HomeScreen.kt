@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items as listItems
+import androidx.compose.foundation.lazy.items as lazyRowItems
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
@@ -67,11 +68,14 @@ fun HomeScreen(
     courses: List<CourseWithCount>,
     viewModel: HomeViewModel,
     isPersonalMode: Boolean,
+    isGlobalMode: Boolean = false,
     onCourseClick: (Course) -> Unit,
-    onNavigateToApiKeys: () -> Unit
+    onNavigateToApiKeys: () -> Unit,
+    onStartDuelChallenge: ((com.language.finebulary.data.model.DuelChallengePacket) -> Unit)? = null
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
     var showAiDialog by remember { mutableStateOf(false) }
+    var showQrCameraScanner by remember { mutableStateOf(false) }
     val incomingSharedText by viewModel.incomingSharedText.collectAsState()
     var courseToDelete by remember { mutableStateOf<Course?>(null) }
     var courseToRename by remember { mutableStateOf<Course?>(null) }
@@ -150,6 +154,9 @@ fun HomeScreen(
                         leadingIcon = { Icon(Icons.Default.EmojiEvents, contentDescription = "Badges", tint = MaterialTheme.colorScheme.primary) },
                         modifier = Modifier.padding(end = 4.dp)
                     )
+                    IconButton(onClick = { showQrCameraScanner = true }) {
+                        Icon(Icons.Default.QrCodeScanner, contentDescription = stringResource(R.string.scan_qr_code))
+                    }
                     IconButton(onClick = { filePickerLauncher.launch("*/*") }) {
                         Icon(Icons.Default.FileOpen, contentDescription = stringResource(R.string.import_course))
                     }
@@ -189,12 +196,27 @@ fun HomeScreen(
             }
         }
     ) { padding ->
-        if (courses.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (isGlobalMode) {
+                GlobalCoursesSection(
+                    onSelectGlobalCourse = { globalCourse ->
+                        val deck = com.language.finebulary.data.model.StarterDeck(
+                            name = globalCourse.name,
+                            nativeLang = globalCourse.nativeLang,
+                            targetLang = globalCourse.targetLang,
+                            words = globalCourse.words
+                        )
+                        viewModel.importStarterDeck(deck) { newCourseId ->
+                            val newCourse = Course(id = newCourseId, name = globalCourse.name)
+                            onCourseClick(newCourse)
+                        }
+                    }
+                )
+            } else if (courses.isEmpty()) {
                 EmptyStateView(
                     icon = if (isPersonalMode) Icons.Default.FolderOpen else Icons.Default.AutoAwesome,
                     title = if (isPersonalMode) stringResource(R.string.no_folders) else stringResource(R.string.no_courses),
-                    description = if (isPersonalMode) "Your personal vocabulary space is empty." else "Start your journey by generating your first course.",
+                    description = if (isPersonalMode) "Your personal vocabulary space is empty." else "Start your journey by generating your first course with AI.",
                     action = {
                         if (!isPersonalMode && !isAiConfigured) {
                             Button(onClick = onNavigateToApiKeys) {
@@ -203,40 +225,40 @@ fun HomeScreen(
                         }
                     }
                 )
-            }
-        } else {
-            if (folderViewStyle == FolderViewStyle.GRID) {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 160.dp),
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                    contentPadding = PaddingValues(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    gridItems(items = courses) { item ->
-                        CourseCard(
-                            course = item.course,
-                            wordCount = item.wordCount,
-                            onClick = { onCourseClick(item.course) },
-                            onDelete = { courseToDelete = item.course },
-                            onRename = { courseToRename = item.course }
-                        )
-                    }
-                }
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    listItems(items = courses) { item ->
-                        CourseListItem(
-                            course = item.course,
-                            wordCount = item.wordCount,
-                            onClick = { onCourseClick(item.course) },
-                            onDelete = { courseToDelete = item.course },
-                            onRename = { courseToRename = item.course }
-                        )
+                if (folderViewStyle == FolderViewStyle.GRID) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 160.dp),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        gridItems(items = courses) { item ->
+                            CourseCard(
+                                course = item.course,
+                                wordCount = item.wordCount,
+                                onClick = { onCourseClick(item.course) },
+                                onDelete = { courseToDelete = item.course },
+                                onRename = { courseToRename = item.course }
+                            )
+                        }
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        listItems(items = courses) { item ->
+                            CourseListItem(
+                                course = item.course,
+                                wordCount = item.wordCount,
+                                onClick = { onCourseClick(item.course) },
+                                onDelete = { courseToDelete = item.course },
+                                onRename = { courseToRename = item.course }
+                            )
+                        }
                     }
                 }
             }
@@ -247,6 +269,23 @@ fun HomeScreen(
         BadgesDialog(
             currentStreak = currentStreak,
             onDismiss = { showBadgesDialog = false }
+        )
+    }
+
+    if (showQrCameraScanner) {
+        com.language.finebulary.ui.components.QrCameraScannerDialog(
+            onQrScanned = { qrData ->
+                showQrCameraScanner = false
+                val packet = com.language.finebulary.util.DuelChallengeManager.decodePacketFromUrlData(qrData)
+                if (packet != null && onStartDuelChallenge != null) {
+                    onStartDuelChallenge(packet)
+                } else if (packet != null) {
+                    Toast.makeText(context, "Meydan okuma alındı: ${packet.courseName}", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "Geçersiz QR Kod!", Toast.LENGTH_SHORT).show()
+                }
+            },
+            onDismiss = { showQrCameraScanner = false }
         )
     }
 
@@ -673,6 +712,153 @@ fun AddFolderDialog(
             }
         }
     )
+}
+
+@Composable
+fun GlobalCoursesSection(
+    onSelectGlobalCourse: (com.language.finebulary.data.model.GlobalCourseInfo) -> Unit
+) {
+    LaunchedEffect(Unit) {
+        com.language.finebulary.util.LeaderboardManager.loadCloudCourses()
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.Public, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(8.dp))
+            Column {
+                Text(
+                    text = stringResource(R.string.global_courses_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    text = stringResource(R.string.global_courses_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        val communityCourses = com.language.finebulary.util.LeaderboardManager.communityGlobalCourses
+
+        // Official Decks
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "Editörün Seçimi ✨",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.primary
+            )
+            androidx.compose.foundation.lazy.LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                lazyRowItems(com.language.finebulary.util.LeaderboardManager.officialGlobalCourses) { globalCourse ->
+                    GlobalCourseCard(globalCourse = globalCourse, onClick = { onSelectGlobalCourse(globalCourse) })
+                }
+            }
+        }
+
+        // Community Decks
+        if (communityCourses.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Topluluk 👥",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = MaterialTheme.colorScheme.secondary
+                )
+                androidx.compose.foundation.lazy.LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    lazyRowItems(communityCourses) { globalCourse ->
+                        GlobalCourseCard(globalCourse = globalCourse, onClick = { onSelectGlobalCourse(globalCourse) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun GlobalCourseCard(
+    globalCourse: com.language.finebulary.data.model.GlobalCourseInfo,
+    onClick: () -> Unit
+) {
+    ElevatedCard(
+        onClick = onClick,
+        modifier = Modifier
+            .width(260.dp)
+            .height(185.dp),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = globalCourse.iconEmoji, fontSize = 32.sp)
+                Surface(
+                    color = if (globalCourse.isOfficial) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiaryContainer,
+                    shape = MaterialTheme.shapes.small
+                ) {
+                    Text(
+                        text = if (globalCourse.isOfficial) stringResource(R.string.official_badge) else "@${globalCourse.creatorName}",
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        fontWeight = FontWeight.Bold,
+                        color = if (globalCourse.isOfficial) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
+                    )
+                }
+            }
+
+            Column {
+                Text(
+                    text = globalCourse.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = globalCourse.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2
+                )
+            }
+
+            Button(
+                onClick = onClick,
+                modifier = Modifier.fillMaxWidth().height(36.dp),
+                contentPadding = PaddingValues(0.dp),
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Text(text = "🏆 Katıl & Lig Yarışı", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
 }
 
 @Composable

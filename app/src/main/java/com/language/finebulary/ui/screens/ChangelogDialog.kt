@@ -34,6 +34,17 @@ fun ChangelogDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
+                // Version 2.4.0
+                ChangelogVersionSection(
+                    versionTitle = stringResource(R.string.changelog_v2_4_0_title),
+                    items = listOf(
+                        stringResource(R.string.changelog_v2_4_0_item_1),
+                        stringResource(R.string.changelog_v2_4_0_item_2),
+                        stringResource(R.string.changelog_v2_4_0_item_3),
+                        stringResource(R.string.changelog_v2_4_0_item_4)
+                    )
+                )
+
                 // Version 2.3.8
                 ChangelogVersionSection(
                     versionTitle = stringResource(R.string.changelog_v2_3_8_title),

@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Finebulary</string>
-    <string name="courses">Kurslar</string>
-    <string name="my_words">Kelimelerim</string>
+    <string name="courses">Destelerim</string>
+    <string name="my_words">Kelimeler</string>
     <string name="add_course">Kurs Ekle</string>
     <string name="new_course">Yeni Kurs</string>
     <string name="course_name">Kurs Adı</string>
@@ -249,6 +249,13 @@
     <string name="did_you_mean">Bunu mu demek istediniz: %1$s?</string>
     <string name="base_form_label">Kelime Kökü: %1$s</string>
     <string name="root_word_label">Düzeltme: %1$s</string>
+
+    <!-- Changelog v2.4.0 -->
+    <string name="changelog_v2_4_0_title">Sürüm 2.4.0 - Canlı Oda Düelloları, Firebase Bulut &amp; Keşfet Sekmesi</string>
+    <string name="changelog_v2_4_0_item_1">Eşzamanlı Canlı Oda Düelloları eklendi: 4 haneli oda kodları veya QR kod ile anında canlı odalara katılın ve saliselik puan takibi yapın</string>
+    <string name="changelog_v2_4_0_item_2">Firebase Cloud Firestore Bulut Entegrasyonu: Canlı topluluk desteleri, yönetici onaylı bulut yayınlama ve bulut senkronize liderlik tabloları</string>
+    <string name="changelog_v2_4_0_item_3">Dahili Kamera QR Kod Tarayıcısı eklendi: CameraX ve Google ML Kit ile 0.2 saniyede anında kamera taraması</string>
+    <string name="changelog_v2_4_0_item_4">UX ve Navigasyon Yenilemesi: Temiz 3\'lü sekme düzeni ([Kelimeler], [Destelerim], [Keşfet]), yeni alt aksiyon çubuğu ve modern UX mikro-metinleri</string>
 
     <!-- Changelog v2.3.8 -->
     <string name="changelog_v2_3_8_title">Sürüm 2.3.8 - Canlı API Testi, Yenilenmiş Ayarlar &amp; Arayüz Düzeltmeleri</string>
@@ -520,17 +527,30 @@
     <string name="no_folders_available">Başka klasör bulunmuyor</string>
     <string name="current_folder">Mevcut Klasör</string>
     <string name="words_moved_success">%1$d kelime %2$s klasörüne taşındı</string>
-    <string name="start_coop_duel">🤝 Düello &amp; Ortak Çalışma</string>
-    <string name="challenge_packet_title">⚔️ Düello &amp; Ortak Çalışma Paketi</string>
+    <string name="start_coop_duel">⚔️ Meydan Oku</string>
+    <string name="challenge_packet_title">⚔️ Meydan Okuma Paketi</string>
     <string name="share_duel_qr">QR Kod Göster</string>
     <string name="share_duel_link">Meydan Okuma Linki Paylaş</string>
     <string name="scan_qr_code">QR Kod Tara</string>
-    <string name="save_to_my_library">📥 Bu Klasörü Kütüphaneme Kaydet</string>
-    <string name="saved_to_library_success">Klasör kütüphanenize kaydedildi!</string>
-    <string name="frozen_mode_info">ℹ️ Bu düello dondurulmuş kelime paketi ile oynanıyor. Adil ve eşittir.</string>
+    <string name="save_to_my_library">📥 Kütüphaneye Ekle</string>
+    <string name="saved_to_library_success">Deste kütüphanenize eklendi!</string>
+    <string name="frozen_mode_info">Adil Eşleşme ✔️ (Birebir Eşit Kelime Paketi)</string>
     <string name="coop_mastery_title">Ekip Ustalaşma Oranı</string>
     <string name="both_wrong_words">🔴 Ortak Zorlanılan Kelimeler</string>
     <string name="complementary_words_label">🤝 Birbirinizi Tamamlayan Kelimeler</string>
     <string name="both_mastered_words">🟢 Birlikte Ustalaşılan Kelimeler</string>
     <string name="coop_summary_title">🎯 Seans Analizi &amp; Karşılaştırma</string>
+    <string name="global_courses_title">🌐 Keşfet</string>
+    <string name="global_courses_subtitle">Topluluk destelerini keşfedin ve lig yarışına katılın.</string>
+    <string name="leaderboard_tab">🏆 Liderlik Tablosu</string>
+    <string name="words_tab">📖 Kelimeler</string>
+    <string name="setup_profile_title">👤 Profilinizi Oluşturun</string>
+    <string name="setup_profile_desc">Liderlik tablosunda ve düellolarda yarışmak için takma adınızı ve avatarınızı seçin!</string>
+    <string name="enter_nickname_hint">Takma Adınız (Ör: DilAvcısı34)</string>
+    <string name="choose_avatar_label">Avatarınızı Seçin:</string>
+    <string name="save_profile_button">Profili Kaydet &amp; Yarışa Katıl</string>
+    <string name="your_rank_fmt">Sıralaman: #%1$d | %2$d XP</string>
+    <string name="xp_diff_fmt">%1$d. sıraya sadece %2$d XP kaldı!</string>
+    <string name="add_to_my_courses">Kütüphaneye Ekle</string>
+    <string name="official_badge">Editörün Seçimi ✨</string>
 </resources>

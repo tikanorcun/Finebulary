@@ -317,7 +317,7 @@ fun CourseDetailsScreen(
                                 )
                                 HorizontalDivider()
                                 DropdownMenuItem(
-                                    text = { Text("🌐 Toplulukta Yayınla") },
+                                    text = { Text(stringResource(R.string.publish_to_community)) },
                                     leadingIcon = { Icon(Icons.Default.Public, null) },
                                     onClick = {
                                         showMoreMenu = false
@@ -680,7 +680,7 @@ fun CourseDetailsScreen(
                                     activeLiveRoomCode = createdRoomCode
                                     showLiveLobbyDialog = true
                                 } else {
-                                    Toast.makeText(context, "Oda oluşturulamadı!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.room_created_error), Toast.LENGTH_SHORT).show()
                                 }
                             }
                         },
@@ -688,7 +688,7 @@ fun CourseDetailsScreen(
                     ) {
                         Icon(Icons.Default.SportsEsports, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("⚔️ Canlı Oda Kur (Aynı Anda Kapış)")
+                        Text(stringResource(R.string.create_live_room))
                     }
 
                     OutlinedButton(
@@ -700,7 +700,7 @@ fun CourseDetailsScreen(
                     ) {
                         Icon(Icons.Default.VpnKey, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("🔑 Canlı Odaya Katıl")
+                        Text(stringResource(R.string.join_live_room))
                     }
 
                     TextButton(
@@ -712,7 +712,7 @@ fun CourseDetailsScreen(
                     ) {
                         Icon(Icons.Default.PlayArrow, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("⚡ Solo Zaman Karşı Oyna")
+                        Text(stringResource(R.string.play_solo))
                     }
                 }
             },
@@ -959,7 +959,7 @@ fun CourseLeaderboardView(
             TextButton(onClick = onChangeProfile) {
                 Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Profili Düzenle")
+                Text(stringResource(R.string.edit_profile))
             }
         }
 

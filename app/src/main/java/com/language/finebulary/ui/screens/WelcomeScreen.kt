@@ -262,7 +262,7 @@ fun WelcomeScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.Public,
-                                    contentDescription = "Keşfet",
+                                    contentDescription = stringResource(R.string.explore_tab_label),
                                     tint = MaterialTheme.colorScheme.onTertiaryContainer,
                                     modifier = Modifier.size(26.dp)
                                 )
@@ -270,7 +270,7 @@ fun WelcomeScreen(
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "Keşfet",
+                            text = stringResource(R.string.explore_tab_label),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -291,7 +291,7 @@ fun WelcomeScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.QrCodeScanner,
-                                    contentDescription = "Tara",
+                                    contentDescription = stringResource(R.string.scan_qr_short),
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(26.dp)
                                 )
@@ -299,7 +299,7 @@ fun WelcomeScreen(
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "Tara",
+                            text = stringResource(R.string.scan_qr_short),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary

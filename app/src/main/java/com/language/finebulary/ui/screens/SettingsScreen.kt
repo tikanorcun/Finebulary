@@ -513,7 +513,7 @@ fun SettingsScreen(
                     Spacer(Modifier.height(8.dp))
 
                     // App Language Selector
-                    Text(stringResource(R.string.native_lang_label), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.app_language_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Box {
                         OutlinedTextField(
                             value = if (appLanguage == "tr") "Türkçe" else "English",

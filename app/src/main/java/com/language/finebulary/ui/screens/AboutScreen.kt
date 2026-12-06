@@ -199,7 +199,7 @@ fun AboutScreen(
                 } else {
                     Icon(Icons.Default.SystemUpdate, null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(12.dp))
-                    Text("Check for Updates", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.check_for_updates), fontWeight = FontWeight.Bold)
                 }
             }
 

@@ -250,6 +250,11 @@
     <string name="base_form_label">Kelime Kökü: %1$s</string>
     <string name="root_word_label">Düzeltme: %1$s</string>
 
+    <!-- Changelog v2.4.2 -->
+    <string name="changelog_v2_4_2_title">Sürüm 2.4.2 - Çift Taraflı Hazırım Butonu &amp; Hükmen Zafer</string>
+    <string name="changelog_v2_4_2_item_1">Çift Taraflı Hazırım Butonu Eklendi: Canlı odada her iki oyuncu da "Hazırım" butonuna bastığı an 3.. 2.. 1.. geri sayımı aynı anda başlar</string>
+    <string name="changelog_v2_4_2_item_2">Hükmen Zafer Algılayıcısı Eklendi: Canlı kapışma esnasında rakip ayrılırsa veya oyunu kapatırsa kalan oyuncu anında Hükmen Zafer kazanır</string>
+
     <!-- Changelog v2.4.1 -->
     <string name="changelog_v2_4_1_title">Sürüm 2.4.1 - Sadeleştirilmiş Ayarlar &amp; Özel Dil Seçim Ekranı</string>
     <string name="changelog_v2_4_1_item_1">Özel Arayüz Dil Seçim Ekranı eklendi: Bayrak ikonlarıyla (🇹🇷 / 🇬🇧) 1 tıkla arayüz dilini değiştirin</string>
@@ -587,4 +592,9 @@
     <string name="invalid_room_code">Geçersiz veya kapalı Oda Kodu!</string>
     <string name="room_created_error">Oda oluşturulamadı!</string>
     <string name="published_for_review">Klasörünüz inceleme için gönderildi! Onaylandıktan sonra \'Topluluk\' alanında yayınlanacaktır. ⏳</string>
+    <string name="word_added_fmt">Kelime %1$s klasörüne eklendi</string>
+    <string name="type_answer">Cevabınızı yazın</string>
+    <string name="skip_continue">Atla ve Devam Et</string>
+    <string name="check_for_updates">Güncellemeleri Kontrol Et</string>
+    <string name="reset_progress_confirm_desc">Bu işlem tüm kelimelerin tekrar aralıklarını ve serilerini sıfırlar, ancak kelimeleriniz silinmez.</string>
 </resources>

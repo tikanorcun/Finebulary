@@ -502,7 +502,7 @@ fun ReviewScreen(
                                             ) {
                                                 Icon(Icons.Default.SkipNext, null)
                                                 Spacer(Modifier.width(8.dp))
-                                                Text("Skip and Continue")
+                                                Text(stringResource(R.string.skip_continue))
                                             }
                                         }
                                     }

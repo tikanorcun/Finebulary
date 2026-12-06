@@ -252,6 +252,11 @@
     <string name="base_form_label">Base Form: %1$s</string>
     <string name="root_word_label">Root Word: %1$s</string>
 
+    <!-- Changelog v2.4.2 -->
+    <string name="changelog_v2_4_2_title">Version 2.4.2 - Synchronized Live Lobby Ready Button &amp; Auto-Win Forfeit</string>
+    <string name="changelog_v2_4_2_item_1">Added Dual "Ready" Lobby Button: Both players must tap "Ready!" to trigger simultaneous 3.. 2.. 1.. countdowns</string>
+    <string name="changelog_v2_4_2_item_2">Added Auto-Win Forfeit Handling: If an opponent leaves or closes the app during a live duel, the remaining player instantly receives a Forfeit Victory</string>
+
     <!-- Changelog v2.4.1 -->
     <string name="changelog_v2_4_1_title">Version 2.4.1 - Streamlined Settings &amp; Dedicated Language Selection</string>
     <string name="changelog_v2_4_1_item_1">Added Dedicated App Language Modal: Change UI language seamlessly with flag icons (🇹🇷 / 🇬🇧)</string>
@@ -589,4 +594,9 @@
     <string name="invalid_room_code">Invalid or closed Room Code!</string>
     <string name="room_created_error">Failed to create room!</string>
     <string name="published_for_review">Folder submitted for review! It will appear in Community once approved. ⏳</string>
+    <string name="word_added_fmt">Word added to %1$s</string>
+    <string name="type_answer">Type your answer</string>
+    <string name="skip_continue">Skip and Continue</string>
+    <string name="check_for_updates">Check for Updates</string>
+    <string name="reset_progress_confirm_desc">This will reset study intervals and streaks for all words, but your vocabulary will stay intact.</string>
 </resources>

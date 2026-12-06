@@ -6,7 +6,6 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.language.finebulary.data.model.LiveDuelRoom
 import com.language.finebulary.data.model.Word
 import com.language.finebulary.data.model.WordSnapshot
-import kotlin.random.Random
 
 object LiveRoomManager {
     private const val TAG = "LiveRoomManager"
@@ -37,11 +36,14 @@ object LiveRoomManager {
             "hostName" to if (hostName.isBlank()) "Host" else hostName,
             "hostAvatar" to if (hostAvatar.isBlank()) "🦁" else hostAvatar,
             "hostScore" to 0,
+            "hostReady" to false,
             "guestUid" to null,
             "guestName" to null,
             "guestAvatar" to null,
             "guestScore" to 0,
+            "guestReady" to false,
             "status" to "WAITING",
+            "abandonedBy" to null,
             "seed" to System.currentTimeMillis() % 1000000L,
             "words" to snapshots.map {
                 mapOf(
@@ -95,7 +97,7 @@ object LiveRoomManager {
                             "guestUid" to guestUid,
                             "guestName" to if (guestName.isBlank()) "Guest" else guestName,
                             "guestAvatar" to if (guestAvatar.isBlank()) "🦊" else guestAvatar,
-                            "status" to "COUNTDOWN"
+                            "status" to "WAITING"
                         )
                         db.collection("live_rooms")
                             .document(cleanCode)
@@ -115,6 +117,44 @@ object LiveRoomManager {
                 }
         } catch (e: Exception) {
             onResult(false)
+        }
+    }
+
+    fun setPlayerReady(roomCode: String, isHost: Boolean, isReady: Boolean) {
+        val cleanCode = roomCode.trim()
+        if (cleanCode.isBlank()) return
+
+        val field = if (isHost) "hostReady" else "guestReady"
+        try {
+            val docRef = db.collection("live_rooms").document(cleanCode)
+            docRef.update(field, isReady).addOnSuccessListener {
+                docRef.get().addOnSuccessListener { snapshot ->
+                    if (snapshot != null && snapshot.exists()) {
+                        val hReady = snapshot.getBoolean("hostReady") ?: false
+                        val gReady = snapshot.getBoolean("guestReady") ?: false
+                        if (hReady && gReady) {
+                            docRef.update("status", "COUNTDOWN")
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Set player ready error", e)
+        }
+    }
+
+    fun abandonRoom(roomCode: String, playerUid: String) {
+        val cleanCode = roomCode.trim()
+        if (cleanCode.isBlank()) return
+
+        try {
+            val updates = hashMapOf<String, Any>(
+                "status" to "ABANDONED",
+                "abandonedBy" to playerUid
+            )
+            db.collection("live_rooms").document(cleanCode).update(updates)
+        } catch (e: Exception) {
+            Log.e(TAG, "Abandon room error", e)
         }
     }
 
@@ -141,13 +181,16 @@ object LiveRoomManager {
                         val hostName = snapshot.getString("hostName") ?: ""
                         val hostAvatar = snapshot.getString("hostAvatar") ?: "🦁"
                         val hostScore = snapshot.getLong("hostScore")?.toInt() ?: 0
+                        val hostReady = snapshot.getBoolean("hostReady") ?: false
 
                         val guestUid = snapshot.getString("guestUid")
                         val guestName = snapshot.getString("guestName")
                         val guestAvatar = snapshot.getString("guestAvatar")
                         val guestScore = snapshot.getLong("guestScore")?.toInt() ?: 0
+                        val guestReady = snapshot.getBoolean("guestReady") ?: false
 
                         val status = snapshot.getString("status") ?: "WAITING"
+                        val abandonedBy = snapshot.getString("abandonedBy")
                         val seed = snapshot.getLong("seed") ?: System.currentTimeMillis()
 
                         @Suppress("UNCHECKED_CAST")
@@ -168,11 +211,14 @@ object LiveRoomManager {
                             hostName = hostName,
                             hostAvatar = hostAvatar,
                             hostScore = hostScore,
+                            hostReady = hostReady,
                             guestUid = guestUid,
                             guestName = guestName,
                             guestAvatar = guestAvatar,
                             guestScore = guestScore,
+                            guestReady = guestReady,
                             status = status,
+                            abandonedBy = abandonedBy,
                             seed = seed,
                             words = words
                         )

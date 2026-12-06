@@ -105,7 +105,6 @@
                 <data android:mimeType="application/json" />
                 <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="application/x-finebulary" />
-                <data android:mimeType="*/*" />
             </intent-filter>
 
             <!-- Custom scheme finebulary://duel -->

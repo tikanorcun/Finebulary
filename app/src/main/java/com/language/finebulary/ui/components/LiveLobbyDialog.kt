@@ -1,20 +1,17 @@
 package com.language.finebulary.ui.components
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.language.finebulary.R
@@ -31,7 +28,6 @@ fun LiveLobbyDialog(
     onStartGame: (LiveDuelRoom) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val context = LocalContext.current
     var liveRoom by remember { mutableStateOf<LiveDuelRoom?>(null) }
     var countdownSeconds by remember { mutableStateOf<Int?>(null) }
 
@@ -41,9 +37,10 @@ fun LiveLobbyDialog(
         }
     }
 
-    LaunchedEffect(liveRoom?.guestUid) {
+    // Trigger countdown when BOTH players are ready
+    LaunchedEffect(liveRoom?.status, liveRoom?.hostReady, liveRoom?.guestReady) {
         val room = liveRoom
-        if (room?.guestUid != null && countdownSeconds == null) {
+        if (room != null && (room.status == "COUNTDOWN" || (room.hostReady && room.guestReady)) && countdownSeconds == null) {
             countdownSeconds = 3
             while (countdownSeconds!! > 0) {
                 delay(1000L)
@@ -57,6 +54,9 @@ fun LiveLobbyDialog(
         QrCodeGenerator.generateQrCodeBitmap("finebulary://join_room?code=$roomCode")
     }
 
+    val isMyReady = if (isHost) (liveRoom?.hostReady == true) else (liveRoom?.guestReady == true)
+    val hasGuest = liveRoom?.guestUid != null
+
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = MaterialTheme.shapes.large,
@@ -64,7 +64,7 @@ fun LiveLobbyDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.SportsEsports, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
-                Text("⚔️ Canlı Düello Lobisi", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.live_lobby_title), fontWeight = FontWeight.Bold)
             }
         },
         text = {
@@ -79,10 +79,10 @@ fun LiveLobbyDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("Oda Kodu", style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.room_code_label), style = MaterialTheme.typography.labelSmall)
                         Text(
                             text = roomCode,
                             style = MaterialTheme.typography.displaySmall,
@@ -92,29 +92,95 @@ fun LiveLobbyDialog(
                     }
                 }
 
-                if (qrBitmap != null) {
-                    Image(
-                        bitmap = qrBitmap,
-                        contentDescription = "QR Code",
-                        modifier = Modifier
-                            .size(180.dp)
-                            .padding(4.dp)
-                    )
+                // Players Status Cards (Host vs Guest)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    // Host Card
+                    Card(
+                        modifier = Modifier.weight(1f),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (liveRoom?.hostReady == true) Color(0xFFE8F5E9) else MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(liveRoom?.hostAvatar ?: "🦁", fontSize = 28.sp)
+                            Text(liveRoom?.hostName ?: "Host", fontWeight = FontWeight.Bold, maxLines = 1)
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = if (liveRoom?.hostReady == true) "✅ HAZIR" else "⏳ Bekliyor",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (liveRoom?.hostReady == true) Color(0xFF2E7D32) else MaterialTheme.colorScheme.secondary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+
+                    // Guest Card
+                    Card(
+                        modifier = Modifier.weight(1f),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (liveRoom?.guestReady == true) Color(0xFFE8F5E9) else MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(liveRoom?.guestAvatar ?: "🦊", fontSize = 28.sp)
+                            Text(if (hasGuest) (liveRoom?.guestName ?: "Guest") else "Bekleniyor...", fontWeight = FontWeight.Bold, maxLines = 1)
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = if (!hasGuest) "⏳ Katılmadı" else if (liveRoom?.guestReady == true) "✅ HAZIR" else "⏳ Bekliyor",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (liveRoom?.guestReady == true) Color(0xFF2E7D32) else MaterialTheme.colorScheme.secondary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
 
                 if (countdownSeconds != null) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🔥 Rakip Katıldı!", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.opponent_joined), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.height(4.dp))
-                        Text("Kapışma Başlıyor: $countdownSeconds", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.battle_starts_fmt, countdownSeconds!!), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                     }
-                } else {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                } else if (!hasGuest && qrBitmap != null) {
+                    Image(
+                        bitmap = qrBitmap,
+                        contentDescription = "QR Code",
+                        modifier = Modifier
+                            .size(160.dp)
+                            .padding(4.dp)
+                    )
+                }
+
+                // Ready Button
+                if (countdownSeconds == null) {
+                    Button(
+                        onClick = {
+                            LiveRoomManager.setPlayerReady(roomCode, isHost, !isMyReady)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                        enabled = hasGuest,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isMyReady) Color(0xFF2E7D32) else MaterialTheme.colorScheme.primary
+                        )
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-                        Text("Arkadaşınız bekleniyor... ⏳", style = MaterialTheme.typography.bodyMedium)
+                        if (isMyReady) {
+                            Icon(Icons.Default.CheckCircle, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("✅ Hazırsın! (Bekleniyor)", fontWeight = FontWeight.Bold)
+                        } else {
+                            Text("👍 Hazırım!", fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }

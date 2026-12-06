@@ -96,7 +96,7 @@ fun DangerZoneScreen(
         AlertDialog(
             onDismissRequest = { showResetConfirm = false },
             title = { Text(stringResource(R.string.reset_all_progress), fontWeight = FontWeight.Bold) },
-            text = { Text("This will reset study intervals and streaks for all words, but your vocabulary will stay intact.") },
+            text = { Text(stringResource(R.string.reset_progress_confirm_desc)) },
             confirmButton = {
                 Button(
                     onClick = {

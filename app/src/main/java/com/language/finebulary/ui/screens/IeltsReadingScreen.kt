@@ -728,7 +728,7 @@ fun IeltsReadingScreen(
                             description = s.message,
                             action = {
                                 Button(onClick = { viewModel.generateIeltsReading(selectedLevel, selectedNativeLang.code) }) {
-                                    Text("Retry")
+                                    Text(stringResource(R.string.try_again))
                                 }
                             }
                         )
@@ -885,7 +885,7 @@ fun IeltsReadingScreen(
                                             if (!success) {
                                                 android.widget.Toast.makeText(context, context.getString(R.string.word_already_exists), android.widget.Toast.LENGTH_SHORT).show()
                                             } else {
-                                                android.widget.Toast.makeText(context, "Word added to ${item.course.name}", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.getString(R.string.word_added_fmt, item.course.name), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                         wordToAdd = null
@@ -1126,7 +1126,7 @@ fun IeltsQuestionCard(
                         value = currentAnswer ?: "",
                         onValueChange = { if (!isResultVisible) onAnswerChange(it) },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Type your answer") },
+                        label = { Text(stringResource(R.string.type_answer)) },
                         enabled = !isResultVisible,
                         trailingIcon = {
                             if (isResultVisible) {

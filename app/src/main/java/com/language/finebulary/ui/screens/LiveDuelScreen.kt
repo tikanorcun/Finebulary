@@ -1,14 +1,9 @@
 package com.language.finebulary.ui.screens
 
-import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -59,6 +54,16 @@ fun LiveDuelScreen(
     var selectedAnswer by remember { mutableStateOf<String?>(null) }
     var isCorrectAnswer by remember { mutableStateOf<Boolean?>(null) }
 
+    val myUid = if (isHost) (roomState?.hostUid ?: "host") else (roomState?.guestUid ?: "guest")
+
+    DisposableEffect(roomCode) {
+        onDispose {
+            if (!isFinished) {
+                LiveRoomManager.abandonRoom(roomCode, myUid)
+            }
+        }
+    }
+
     LaunchedEffect(roomCode) {
         SoundManager.init()
         TtsManager.init(context)
@@ -76,6 +81,7 @@ fun LiveDuelScreen(
         }
     }
 
+    val isOpponentAbandoned = roomState?.status == "ABANDONED" && roomState?.abandonedBy != null && roomState?.abandonedBy != myUid
     val opponentName = if (isHost) (roomState?.guestName ?: "Rakip") else (roomState?.hostName ?: "Host")
     val opponentAvatar = if (isHost) (roomState?.guestAvatar ?: "🦊") else (roomState?.hostAvatar ?: "🦁")
     val opponentScore = if (isHost) (roomState?.guestScore ?: 0) else (roomState?.hostScore ?: 0)
@@ -86,13 +92,16 @@ fun LiveDuelScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = roomState?.courseName ?: "Canlı Kapışma",
+                        text = roomState?.courseName ?: stringResource(R.string.live_duel_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = {
+                        LiveRoomManager.abandonRoom(roomCode, myUid)
+                        onBack()
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -107,20 +116,24 @@ fun LiveDuelScreen(
                 .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (isFinished) {
+            if (isFinished || isOpponentAbandoned) {
                 // Battle Result
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
-                    val isWinner = myScore > opponentScore
-                    val isTie = myScore == opponentScore
+                    val isWinner = isOpponentAbandoned || myScore > opponentScore
+                    val isTie = !isOpponentAbandoned && myScore == opponentScore
 
                     Text(
-                        text = if (isWinner) "🏆 ZAFER SENİN!" else if (isTie) "🤝 BERABERE!" else "🥈 RAKİP KAZANDI!",
+                        text = if (isOpponentAbandoned) "🏆 HÜKMEN ZAFER SENİN!\nRakip düellodan çekildi."
+                        else if (isWinner) stringResource(R.string.victory_title)
+                        else if (isTie) stringResource(R.string.tie_title)
+                        else stringResource(R.string.defeat_title),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
                         color = if (isWinner) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
                     )
 
@@ -149,7 +162,7 @@ fun LiveDuelScreen(
                     }
 
                     Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                        Text("Kapat", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.close), fontWeight = FontWeight.Bold)
                     }
                 }
             } else if (currentQuestion != null) {
@@ -178,7 +191,7 @@ fun LiveDuelScreen(
                                 Text("Sen: $myScore", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
                             }
 
-                            Text("⚡ Canlı Skor", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.live_score_label), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
 
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("$opponentName: $opponentScore", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.secondary)

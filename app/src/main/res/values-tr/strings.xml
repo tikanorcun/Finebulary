@@ -250,6 +250,10 @@
     <string name="base_form_label">Kelime Kökü: %1$s</string>
     <string name="root_word_label">Düzeltme: %1$s</string>
 
+    <!-- Changelog v2.4.3 -->
+    <string name="changelog_v2_4_3_title">Sürüm 2.4.3 - QR ve Kod ile Katılımlarda Canlı Lobi Düzeltmesi</string>
+    <string name="changelog_v2_4_3_item_1">Canlı Lobi Yönlendirmesi Düzeltildi: QR kod okutan veya koda giren misafir oyuncular doğrudan oyuna atlamak yerine canlı lobide buluşarak "Hazırım" butonuna basabilir</string>
+
     <!-- Changelog v2.4.2 -->
     <string name="changelog_v2_4_2_title">Sürüm 2.4.2 - Çift Taraflı Hazırım Butonu &amp; Hükmen Zafer</string>
     <string name="changelog_v2_4_2_item_1">Çift Taraflı Hazırım Butonu Eklendi: Canlı odada her iki oyuncu da "Hazırım" butonuna bastığı an 3.. 2.. 1.. geri sayımı aynı anda başlar</string>

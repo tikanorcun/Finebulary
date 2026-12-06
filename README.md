@@ -4,16 +4,17 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2+-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Version](https://img.shields.io/badge/Version-2.4.2-blue?style=flat-square)
+![Version](https://img.shields.io/badge/Version-2.4.3-blue?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)
 
 **Finebulary** is a modern, feature-rich vocabulary learning and language mastery application built for Android using Jetpack Compose and Material 3. It combines scientific spaced repetition, AI-powered course generation, AI micro-stories, offline idiom dictionaries, IELTS Academy reading passages, **real-time live room duels**, **Firebase Cloud Firestore community decks**, **in-app camera QR scanning**, **P2P course sharing**, and **gamified streak tracking** to supercharge your language learning journey.
 
 ---
 
-## ✨ What's New in Version 2.4.2
+## ✨ What's New in Version 2.4.3
 
-- ⚔️ **Synchronized Live Lobby Ready Button**: Both players tap "Ready!" in the lobby to trigger simultaneous 3.. 2.. 1.. countdowns and start at the exact same moment.
+- ⚔️ **Guest Live Lobby Routing Fix**: QR code scanning or entering a 4-digit code now correctly routes guest players into the Live Lobby dialog (`LiveLobbyDialog`) to tap "Ready!", ensuring both Host and Guest meet in the lobby before the countdown starts.
+- 🤝 **Synchronized Live Lobby Ready Button**: Both players tap "Ready!" in the lobby to trigger simultaneous 3.. 2.. 1.. countdowns and start at the exact same moment.
 - 🏆 **Auto-Win Forfeit Handling**: If an opponent leaves or closes the app during a live duel, the remaining player instantly receives a Forfeit Victory (`🏆 HÜKMEN ZAFER SENİN!`).
 
 - ⚔️ **Real-Time Live Room Duels**: Create live duel rooms with 4-digit codes or QR codes for simultaneous real-time battles with live progress bar score tracking!

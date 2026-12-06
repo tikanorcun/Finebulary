@@ -214,6 +214,7 @@ class MainActivity : AppCompatActivity() {
                     var activeLiveRoomCode by remember { mutableStateOf<String?>(null) }
                     var isLiveHost by remember { mutableStateOf(true) }
                     var showGlobalCameraScanner by remember { mutableStateOf(false) }
+                    var showGuestLobbyDialog by remember { mutableStateOf(false) }
 
                     LaunchedEffect(intent) {
                         val uri = intent?.data
@@ -499,7 +500,7 @@ class MainActivity : AppCompatActivity() {
                                         if (success) {
                                             activeLiveRoomCode = code
                                             isLiveHost = false
-                                            navController.navigate("live_duel")
+                                            showGuestLobbyDialog = true
                                         } else {
                                             Toast.makeText(this, "Geçersiz veya kapalı Oda Kodu!", Toast.LENGTH_SHORT).show()
                                         }
@@ -515,6 +516,18 @@ class MainActivity : AppCompatActivity() {
                                 }
                             },
                             onDismiss = { showGlobalCameraScanner = false }
+                        )
+                    }
+
+                    if (showGuestLobbyDialog && activeLiveRoomCode != null) {
+                        com.language.finebulary.ui.components.LiveLobbyDialog(
+                            roomCode = activeLiveRoomCode!!,
+                            isHost = false,
+                            onStartGame = { room ->
+                                showGuestLobbyDialog = false
+                                navController.navigate("live_duel")
+                            },
+                            onDismiss = { showGuestLobbyDialog = false }
                         )
                     }
 

@@ -77,6 +77,7 @@ fun CourseDetailsScreen(
     var showPublishDialog by remember { mutableStateOf(false) }
     var showLiveLobbyDialog by remember { mutableStateOf(false) }
     var activeLiveRoomCode by remember { mutableStateOf<String?>(null) }
+    var isHostLobby by remember { mutableStateOf(true) }
     var showJoinRoomDialog by remember { mutableStateOf(false) }
     var showQrDialog by remember { mutableStateOf(false) }
     var qrBitmapState by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
@@ -761,11 +762,11 @@ fun CourseDetailsScreen(
     if (showLiveLobbyDialog && activeLiveRoomCode != null) {
         com.language.finebulary.ui.components.LiveLobbyDialog(
             roomCode = activeLiveRoomCode!!,
-            isHost = true,
+            isHost = isHostLobby,
             onStartGame = { room ->
                 showLiveLobbyDialog = false
                 if (onStartLiveDuel != null) {
-                    onStartLiveDuel(room.roomCode, true)
+                    onStartLiveDuel(room.roomCode, isHostLobby)
                 }
             },
             onDismiss = { showLiveLobbyDialog = false }
@@ -803,9 +804,9 @@ fun CourseDetailsScreen(
                             ) { success ->
                                 if (success) {
                                     showJoinRoomDialog = false
-                                    if (onStartLiveDuel != null) {
-                                        onStartLiveDuel(roomCodeInput, false)
-                                    }
+                                    activeLiveRoomCode = roomCodeInput
+                                    isHostLobby = false
+                                    showLiveLobbyDialog = true
                                 } else {
                                     Toast.makeText(context, "Geçersiz veya kapalı Oda Kodu!", Toast.LENGTH_SHORT).show()
                                 }

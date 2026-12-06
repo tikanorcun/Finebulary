@@ -252,6 +252,10 @@
     <string name="base_form_label">Base Form: %1$s</string>
     <string name="root_word_label">Root Word: %1$s</string>
 
+    <!-- Changelog v2.4.3 -->
+    <string name="changelog_v2_4_3_title">Version 2.4.3 - Guest Lobby Fix for QR &amp; Code Joins</string>
+    <string name="changelog_v2_4_3_item_1">Fixed Guest Lobby Routing: Scanning QR codes or entering 4-digit codes now opens the Live Lobby for guest players to tap "Ready!" instead of leaping directly into battle</string>
+
     <!-- Changelog v2.4.2 -->
     <string name="changelog_v2_4_2_title">Version 2.4.2 - Synchronized Live Lobby Ready Button &amp; Auto-Win Forfeit</string>
     <string name="changelog_v2_4_2_item_1">Added Dual "Ready" Lobby Button: Both players must tap "Ready!" to trigger simultaneous 3.. 2.. 1.. countdowns</string>

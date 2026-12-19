@@ -30,23 +30,30 @@ fun LiveLobbyDialog(
 ) {
     var liveRoom by remember { mutableStateOf<LiveDuelRoom?>(null) }
     var countdownSeconds by remember { mutableStateOf<Int?>(null) }
+    var isCountingDown by remember { mutableStateOf(false) }
 
     LaunchedEffect(roomCode) {
         LiveRoomManager.listenToRoom(roomCode) { updated ->
             liveRoom = updated
+            if (updated != null) {
+                val bothReady = updated.hostReady && updated.guestReady
+                if ((updated.status == "COUNTDOWN" || bothReady) && !isCountingDown) {
+                    isCountingDown = true
+                }
+            }
         }
     }
 
-    // Trigger countdown when BOTH players are ready
-    LaunchedEffect(liveRoom?.status, liveRoom?.hostReady, liveRoom?.guestReady) {
-        val room = liveRoom
-        if (room != null && (room.status == "COUNTDOWN" || (room.hostReady && room.guestReady)) && countdownSeconds == null) {
+    LaunchedEffect(isCountingDown) {
+        if (isCountingDown && countdownSeconds == null) {
             countdownSeconds = 3
             while (countdownSeconds!! > 0) {
                 delay(1000L)
                 countdownSeconds = countdownSeconds!! - 1
             }
-            onStartGame(room)
+            liveRoom?.let { room ->
+                onStartGame(room)
+            }
         }
     }
 

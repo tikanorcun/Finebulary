@@ -125,21 +125,27 @@ object LiveRoomManager {
         if (cleanCode.isBlank()) return
 
         val field = if (isHost) "hostReady" else "guestReady"
+        val docRef = db.collection("live_rooms").document(cleanCode)
+
         try {
-            val docRef = db.collection("live_rooms").document(cleanCode)
-            docRef.update(field, isReady).addOnSuccessListener {
-                docRef.get().addOnSuccessListener { snapshot ->
-                    if (snapshot != null && snapshot.exists()) {
-                        val hReady = snapshot.getBoolean("hostReady") ?: false
-                        val gReady = snapshot.getBoolean("guestReady") ?: false
-                        if (hReady && gReady) {
-                            docRef.update("status", "COUNTDOWN")
-                        }
+            db.runTransaction { transaction ->
+                val snapshot = transaction.get(docRef)
+                if (snapshot.exists()) {
+                    val currentHostReady = if (isHost) isReady else (snapshot.getBoolean("hostReady") ?: false)
+                    val currentGuestReady = if (!isHost) isReady else (snapshot.getBoolean("guestReady") ?: false)
+
+                    transaction.update(docRef, field, isReady)
+                    if (currentHostReady && currentGuestReady) {
+                        transaction.update(docRef, "status", "COUNTDOWN")
                     }
                 }
+            }.addOnSuccessListener {
+                Log.d(TAG, "Successfully updated ready status for room $cleanCode")
+            }.addOnFailureListener { e ->
+                Log.e(TAG, "Error setting player ready", e)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Set player ready error", e)
+            Log.e(TAG, "Set player ready transaction error", e)
         }
     }
 

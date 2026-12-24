@@ -226,20 +226,28 @@
     <string name="delete_instruction">Kelimeleri silmek için listede üzerlerine uzun basın.</string>
     <string name="quick_add_title">Hızlı Kelime Ekle</string>
 
-    <!-- Onboarding -->
-    <string name="onboarding_skip">Atla</string>
-    <string name="onboarding_next">İleri</string>
-    <string name="onboarding_start">Hadi Başlayalım!</string>
-    <string name="onboarding_1_title">Finebulary\'ye Hoş Geldiniz</string>
-    <string name="onboarding_1_desc">Sıcak günlük dil arkadaşınız. Akıcılığa giden yolculuğunuza başlayalım.</string>
-    <string name="onboarding_2_title">Yapay Zeka Büyüsü</string>
-    <string name="onboarding_2_desc">Dünya standartlarında AI kullanarak saniyeler içinde herhangi bir konuda kelime kursları oluşturun.</string>
-    <string name="onboarding_3_title">Her Şeyi Yakalayın</string>
-    <string name="onboarding_3_desc">Tarayıcıda veya bir uygulamada yeni bir kelime mi gördünüz? Paylaş menüsünü veya Sihirli Butonu kullanarak anında kaydedin.</string>
-    <string name="onboarding_4_title">Görsel Öğrenme</string>
-    <string name="onboarding_4_desc">Kelimeler güzel resimlerle canlanıyor. Kendi resminizi ekleyin veya sizin için biz bulalım.</string>
-    <string name="onboarding_5_title">Bilimsel İlerleme</string>
-    <string name="onboarding_5_desc">Aralıklı Tekrar sistemimiz, kelimeleri minimum çabayla sonsuza kadar unutmamanızı sağlar.</string>
+    <!-- Interactive App Tour -->
+    <string name="tour_step_counter">Adım %1$d / %2$d</string>
+    <string name="tour_skip">Atla</string>
+    <string name="tour_back">Geri</string>
+    <string name="tour_next">İleri</string>
+    <string name="tour_finish">Başlayalım!</string>
+    <string name="tour_stats_title">Günlük Hedef &amp; İstatistikler</string>
+    <string name="tour_stats_desc">Günlük hedefini, çalışma serini ve toplam kelime sayını buradan takip et. Hedefine dokunarak dilediğin gibi değiştirebilirsin.</string>
+    <string name="tour_courses_title">AI &amp; Hazır Kurslar</string>
+    <string name="tour_courses_desc">Yapay zeka ile saniyeler içinde istediğin konuda kelime kursu oluştur veya hazır kursları içe aktar.</string>
+    <string name="tour_my_words_title">Kelimelerim</string>
+    <string name="tour_my_words_desc">Kendi kelime klasörlerini düzenle ve bilimsel Aralıklı Tekrar (SRS) modlarıyla kelimeleri kalıcı hafızana kazı.</string>
+    <string name="tour_ielts_title">IELTS &amp; Akademi Okuma Modu</string>
+    <string name="tour_ielts_desc">Akademik metinler oku, kelimelere dokunarak anında çevir, sesli okuma pratiği yap ve testleri çöz.</string>
+    <string name="tour_explore_title">Keşfet &amp; Topluluk Desteleri</string>
+    <string name="tour_explore_desc">Topluluk tarafından paylaşılan desteleri keşfet, liderlik tablosunda yüksel ve tek dokunuşla kütüphanene ekle.</string>
+    <string name="tour_qr_title">QR Tara &amp; Canlı Düello</string>
+    <string name="tour_qr_desc">Kameranla düello QR kodunu anında okutarak arkadaşlarınla gerçek zamanlı kelime yarışmalarına katıl.</string>
+    <string name="tour_settings_title">Ayarlar &amp; Kişiselleştirme</string>
+    <string name="tour_settings_desc">Tema, dil, günlük hatırlatıcılar, AI anahtarları ve yedekleme ayarlarını buradan yönetebilir, bu turu istediğin zaman tekrar izleyebilirsin.</string>
+    <string name="replay_app_tour">Uygulama Turu</string>
+    <string name="replay_app_tour_desc">Finebulary interaktif tanıtım turunu tekrar izle</string>
 
     <string name="auto_cloud_backup">Otomatik Bulut Yedekleme</string>
     <string name="auto_cloud_backup_desc">Kelimelerinizi Google Hesabınıza güvenli bir şekilde senkronize edin. Şarjdayken ve Wi-Fi bağlıyken arka planda çalışır.</string>
@@ -249,6 +257,12 @@
     <string name="did_you_mean">Bunu mu demek istediniz: %1$s?</string>
     <string name="base_form_label">Kelime Kökü: %1$s</string>
     <string name="root_word_label">Düzeltme: %1$s</string>
+
+    <!-- Changelog v2.4.5 -->
+    <string name="changelog_v2_4_5_title">Sürüm 2.4.5 - İnteraktif Spot Işığı Uygulama Turu &amp; Uyarlanabilir Ana Ekran</string>
+    <string name="changelog_v2_4_5_item_1">İnteraktif Spot Işığı Uygulama Turu Eklendi: İlk açılışta ana ekrandaki tüm temel kart ve butonları adım adım vurgulayarak tanıtır; Ayarlar üzerinden istenildiği zaman tekrar izlenebilir</string>
+    <string name="changelog_v2_4_5_item_2">Uyarlanabilir Ana Ekran Düzeni: Kartlar, ikonlar ve boşluklar ekran yüksekliğine göre otomatik ölçeklenerek Ayarlar butonu dahil tüm öğelerin tek ekrana sığması sağlandı</string>
+    <string name="changelog_v2_4_5_item_3">Sadeleştirilmiş Başlangıç Rehberi: Eski çift başlangıç/kılavuz ekranları kaldırılarak tek ve modern interaktif tur deneyimine geçildi</string>
 
     <!-- Changelog v2.4.3 -->
     <string name="changelog_v2_4_3_title">Sürüm 2.4.3 - QR ve Kod ile Katılımlarda Canlı Lobi Düzeltmesi</string>
@@ -435,18 +449,6 @@
     <string name="sentence_translation">Cümle Çevirisi</string>
     <string name="rename_folder">Yeniden Adlandır</string>
     <string name="rename_folder_title">Klasör Adını Değiştir</string>
-    <string name="tutorial_title_fmt">Uygulama Turu (%1$d/%2$d)</string>
-    <string name="tutorial_skip">Atla</string>
-    <string name="tutorial_next">İleri</string>
-    <string name="tutorial_start">Keşfetmeye Başla</string>
-    <string name="tutorial_step1_title">Klasörler &amp; AI Kurslar</string>
-    <string name="tutorial_step1_desc">Kendi kişisel kelime klasörlerinizi oluşturun veya yapay zeka ile saniyeler içinde özel kelime setleri üretin.</string>
-    <string name="tutorial_step2_title">Aralıklı Tekrar Çalışması</string>
-    <string name="tutorial_step2_desc">Bilimsel Spaced Repetition algoritması sayesinde kelimeleri unutmadan kalıcı hafızanıza kazıyın.</string>
-    <string name="tutorial_step3_title">Akademi &amp; IELTS Okuma Modu</string>
-    <string name="tutorial_step3_desc">Kapsamlı akademik makaleleri okuyun, metin içindeki kelimelere dokunarak anında çevirin ve test çözün.</string>
-    <string name="tutorial_step4_title">Akıllı Hatırlatıcılar &amp; Ses</string>
-    <string name="tutorial_step4_desc">Günlük bildirimler, telaffuz sesleri ve kaplumbağa (yavaş) modu ile dil öğreniminizi mükemmelleştirin.</string>
     <string name="hide_guide">Rehberi Gizle</string>
     <string name="how_to_get_key">💡 Nasıl Alınır?</string>
     <string name="step_by_step_guide">Adım Adım Rehber:</string>

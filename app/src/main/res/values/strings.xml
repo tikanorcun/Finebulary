@@ -227,20 +227,28 @@
     <string name="delete_instruction">To delete words, long-press them in the list.</string>
     <string name="quick_add_title">Quick Add Word</string>
 
-    <!-- Onboarding -->
-    <string name="onboarding_skip">Skip</string>
-    <string name="onboarding_next">Next</string>
-    <string name="onboarding_start">Let\'s Go!</string>
-    <string name="onboarding_1_title">Welcome to Finebulary</string>
-    <string name="onboarding_1_desc">Your warm daily language companion. Let\'s start your journey to fluency.</string>
-    <string name="onboarding_2_title">AI Magic</string>
-    <string name="onboarding_2_desc">Generate complete vocabulary courses on any topic in seconds using world-class AI.</string>
-    <string name="onboarding_3_title">Capture Everything</string>
-    <string name="onboarding_3_desc">Spotted a new word in a browser or app? Use the Share menu or the Magic Button to capture it instantly.</string>
-    <string name="onboarding_4_title">Visual Learning</string>
-    <string name="onboarding_4_desc">Vocabulary comes to life with beautiful images. Add your own or let us find them for you.</string>
-    <string name="onboarding_5_title">Scientific Progress</string>
-    <string name="onboarding_5_desc">Our Spaced Repetition system ensures you master words forever with minimal effort.</string>
+    <!-- Interactive App Tour -->
+    <string name="tour_step_counter">Step %1$d / %2$d</string>
+    <string name="tour_skip">Skip</string>
+    <string name="tour_back">Back</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_finish">Let\'s Start!</string>
+    <string name="tour_stats_title">Daily Goal &amp; Progress</string>
+    <string name="tour_stats_desc">Track your daily goal, study streak, and total vocabulary here. Tap your goal anytime to customize it.</string>
+    <string name="tour_courses_title">AI &amp; Curated Courses</string>
+    <string name="tour_courses_desc">Generate tailored vocabulary courses on any topic with AI or import ready-made courses.</string>
+    <string name="tour_my_words_title">My Personal Vocabulary</string>
+    <string name="tour_my_words_desc">Organize your own word folders and master them with our scientific Spaced Repetition (SRS) review modes.</string>
+    <string name="tour_ielts_title">IELTS &amp; Academy Reading</string>
+    <string name="tour_ielts_desc">Read academic passages, tap any word for instant translation, practice shadowing, and solve comprehension quizzes.</string>
+    <string name="tour_explore_title">Explore Community Decks</string>
+    <string name="tour_explore_desc">Discover community-shared decks, climb global leaderboards, and add new decks with one tap.</string>
+    <string name="tour_qr_title">Scan QR &amp; Live Duels</string>
+    <string name="tour_qr_desc">Instantly scan a duel QR code with your camera to join real-time vocabulary battles with friends.</string>
+    <string name="tour_settings_title">Settings &amp; Personalization</string>
+    <string name="tour_settings_desc">Customize app theme, language, daily reminders, AI keys, and full backups—or replay this tour anytime.</string>
+    <string name="replay_app_tour">App Tour</string>
+    <string name="replay_app_tour_desc">Replay the interactive walkthrough of Finebulary</string>
 
     <!-- Backup & Cloud -->
     <string name="auto_cloud_backup">Automatic Cloud Backup</string>
@@ -251,6 +259,12 @@
     <string name="did_you_mean">Did you mean: %1$s?</string>
     <string name="base_form_label">Base Form: %1$s</string>
     <string name="root_word_label">Root Word: %1$s</string>
+
+    <!-- Changelog v2.4.5 -->
+    <string name="changelog_v2_4_5_title">Version 2.4.5 - Interactive Spotlight App Tour &amp; Responsive Home Screen</string>
+    <string name="changelog_v2_4_5_item_1">Added Interactive Spotlight App Tour: Highlights every key card and button on the home screen step-by-step on first launch, and can be replayed anytime from Settings</string>
+    <string name="changelog_v2_4_5_item_2">Responsive Home Screen Layout: Dynamically scales cards, icons, and spacing to fit all buttons—including Settings—cleanly on any screen size without overflow</string>
+    <string name="changelog_v2_4_5_item_3">Streamlined Onboarding: Replaced legacy dual onboarding/tutorial screens with a single unified interactive tour</string>
 
     <!-- Changelog v2.4.3 -->
     <string name="changelog_v2_4_3_title">Version 2.4.3 - Guest Lobby Fix for QR &amp; Code Joins</string>
@@ -437,18 +451,6 @@
     <string name="sentence_translation">Sentence Translation</string>
     <string name="rename_folder">Rename</string>
     <string name="rename_folder_title">Rename Folder</string>
-    <string name="tutorial_title_fmt">App Tour (%1$d/%2$d)</string>
-    <string name="tutorial_skip">Skip</string>
-    <string name="tutorial_next">Next</string>
-    <string name="tutorial_start">Start Exploring</string>
-    <string name="tutorial_step1_title">Folders &amp; AI Courses</string>
-    <string name="tutorial_step1_desc">Create your own vocabulary folders or generate custom word sets with AI in seconds.</string>
-    <string name="tutorial_step2_title">Spaced Repetition Review</string>
-    <string name="tutorial_step2_desc">Master words forever into your long-term memory with the scientific Spaced Repetition algorithm.</string>
-    <string name="tutorial_step3_title">Academy &amp; IELTS Reading</string>
-    <string name="tutorial_step3_desc">Read extensive academic articles, tap words for instant translation, and solve tests.</string>
-    <string name="tutorial_step4_title">Smart Reminders &amp; Audio</string>
-    <string name="tutorial_step4_desc">Perfect your language learning with daily notifications, pronunciation voices, and turtle (slow) mode.</string>
     <string name="hide_guide">Hide Guide</string>
     <string name="how_to_get_key">💡 How to Get Key?</string>
     <string name="step_by_step_guide">Step-by-Step Guide:</string>

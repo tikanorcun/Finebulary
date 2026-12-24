@@ -4,15 +4,18 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2+-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Version](https://img.shields.io/badge/Version-2.4.3-blue?style=flat-square)
+![Version](https://img.shields.io/badge/Version-2.4.5-blue?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)
 
 **Finebulary** is a modern, feature-rich vocabulary learning and language mastery application built for Android using Jetpack Compose and Material 3. It combines scientific spaced repetition, AI-powered course generation, AI micro-stories, offline idiom dictionaries, IELTS Academy reading passages, **real-time live room duels**, **Firebase Cloud Firestore community decks**, **in-app camera QR scanning**, **P2P course sharing**, and **gamified streak tracking** to supercharge your language learning journey.
 
 ---
 
-## ✨ What's New in Version 2.4.3
+## ✨ What's New in Version 2.4.5
 
+- 🔦 **Interactive Spotlight App Tour**: First-time users now get a sleek coach-mark spotlight tour right on the home screen highlighting all 7 key features, with a **"Replay App Tour"** option in Settings.
+- 📱 **Responsive Home Screen Layout**: Cards, icons, and spacing now adapt dynamically to screen height so all buttons—including Settings—fit cleanly on a single screen with proper system bar insets.
+- 🧹 **Unified Onboarding Flow**: Replaced the legacy dual onboarding/tutorial dialogs with a single, modern interactive walkthrough.
 - ⚔️ **Guest Live Lobby Routing Fix**: QR code scanning or entering a 4-digit code now correctly routes guest players into the Live Lobby dialog (`LiveLobbyDialog`) to tap "Ready!", ensuring both Host and Guest meet in the lobby before the countdown starts.
 - 🤝 **Synchronized Live Lobby Ready Button**: Both players tap "Ready!" in the lobby to trigger simultaneous 3.. 2.. 1.. countdowns and start at the exact same moment.
 - 🏆 **Auto-Win Forfeit Handling**: If an opponent leaves or closes the app during a live duel, the remaining player instantly receives a Forfeit Victory (`🏆 HÜKMEN ZAFER SENİN!`).
@@ -50,7 +53,7 @@
 - **Clutter-Free 3-Section Layout**:
   1. 🎨 **Appearance & Interface**: App Language, Folder Layout Style (Grid/List), Live Color Palette Swatches (Warm, Ocean, Forest, Night+, System), Dark Mode.
   2. 🔔 **Notifications & Feedback**: Daily Reminder Time, Sound FX, and Haptic Feedback.
-  3. 💾 **Data, Services & About**: AI Keys Hub, Database Backup/Restore, Danger Zone, and Version Info (`v2.4.1`).
+  3. 💾 **Data, Services & About**: AI Keys Hub, Database Backup/Restore, App Tour Replay, Danger Zone, and Version Info (`v2.4.5`).
 
 ### 📚 Offline Idioms & Expression Engine
 - **Built-in Offline Dictionary**: Integrated 100% offline dictionary featuring 150+ common English idioms, phrasal verbs, and expressions.

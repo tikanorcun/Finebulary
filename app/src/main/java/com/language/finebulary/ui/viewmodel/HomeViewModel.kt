@@ -258,8 +258,13 @@ class HomeViewModel @Inject constructor(
     val isOnboardingCompleted: StateFlow<Boolean> = userPreferences.isOnboardingCompleted.stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
     fun completeOnboarding() = viewModelScope.launch { userPreferences.setOnboardingCompleted(true) }
 
-    val hasSeenAppTutorial: StateFlow<Boolean> = userPreferences.hasSeenAppTutorial.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setHasSeenAppTutorial(seen: Boolean) = viewModelScope.launch { userPreferences.setHasSeenAppTutorial(seen) }
+    private val _showAppTour = MutableStateFlow(false)
+    val showAppTour: StateFlow<Boolean> = _showAppTour
+    fun startAppTour() { _showAppTour.value = true }
+    fun completeAppTour() {
+        _showAppTour.value = false
+        viewModelScope.launch { userPreferences.setOnboardingCompleted(true) }
+    }
 
     val translationProvider: StateFlow<String> = userPreferences.translationProvider.stateIn(viewModelScope, SharingStarted.Eagerly, "GOOGLE")
     fun setTranslationProvider(provider: String) = viewModelScope.launch { userPreferences.setTranslationProvider(provider) }
@@ -569,6 +574,10 @@ class HomeViewModel @Inject constructor(
                 userPreferences.appLanguage,
                 userPreferences.lastAppVersion,
             ) { _, _, onboarding, _, lastVersion -> 
+                // Show interactive spotlight tour on first launch
+                if (!onboarding) {
+                    _showAppTour.value = true
+                }
                 // Show changelog if app was updated (and not first run)
                 if (lastVersion != 0 && (lastVersion < BuildConfig.VERSION_CODE)) {
                     _showChangelog.value = true

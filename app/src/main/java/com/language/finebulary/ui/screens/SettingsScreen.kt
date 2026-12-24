@@ -47,6 +47,7 @@ fun SettingsScreen(
     onNavigateToApiKeys: () -> Unit,
     onNavigateToDangerZone: () -> Unit,
     onNavigateToAbout: () -> Unit,
+    onReplayAppTour: () -> Unit,
     onBack: () -> Unit
 ) {
     val appLanguage by viewModel.appLanguage.collectAsState()
@@ -472,6 +473,15 @@ fun SettingsScreen(
                     icon = Icons.Default.Warning,
                     onClick = onNavigateToDangerZone,
                     color = MaterialTheme.colorScheme.error
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                SettingsHubItem(
+                    title = stringResource(R.string.replay_app_tour),
+                    subtitle = stringResource(R.string.replay_app_tour_desc),
+                    icon = Icons.Default.Explore,
+                    onClick = onReplayAppTour
                 )
 
                 Spacer(Modifier.height(8.dp))

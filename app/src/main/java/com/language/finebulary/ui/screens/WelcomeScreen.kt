@@ -22,16 +22,23 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.language.finebulary.R
+import com.language.finebulary.ui.components.AppSpotlightTourOverlay
 import com.language.finebulary.ui.components.ConfettiView
+import com.language.finebulary.ui.components.TourTarget
+import com.language.finebulary.ui.components.tourTarget
 import com.language.finebulary.ui.viewmodel.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,6 +60,10 @@ fun WelcomeScreen(
 
     val userNickname by viewModel.userNickname.collectAsState()
     val userAvatar by viewModel.userAvatar.collectAsState()
+    val showAppTour by viewModel.showAppTour.collectAsState()
+
+    var rootCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val tourTargets = remember { mutableStateMapOf<TourTarget, Rect>() }
 
     val totalWords = (importedCourses + personalFolders).sumOf { it.wordCount }
     val totalStreaks = (importedCourses + personalFolders).sumOf { it.course.currentStreak }
@@ -110,222 +121,276 @@ fun WelcomeScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .onGloballyPositioned { rootCoords = it }
+        ) {
             if (isGoalReached) {
                 ConfettiView(modifier = Modifier.fillMaxSize())
             }
 
-            Column(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
             ) {
-                // Branding Header
-                Spacer(modifier = Modifier.statusBarsPadding())
+                val availableHeight = maxHeight
+                val isCompact = availableHeight < 680.dp
+                val isTall = availableHeight > 820.dp
+
+                val verticalPadding = (availableHeight * 0.02f).coerceIn(10.dp, 20.dp)
+                val heroCardHeight = (availableHeight * 0.145f).coerceIn(84.dp, 128.dp)
+                val heroCardGap = (availableHeight * 0.018f).coerceIn(10.dp, 18.dp)
+                val specialCardHeight = (availableHeight * 0.105f).coerceIn(70.dp, 92.dp)
+                val actionButtonSize = (availableHeight * 0.068f).coerceIn(44.dp, 56.dp)
+                val actionIconSize = (actionButtonSize * 0.46f).coerceIn(22.dp, 26.dp)
+                val settingsButtonSize = (availableHeight * 0.058f).coerceIn(42.dp, 48.dp)
+
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = availableHeight)
+                        .padding(horizontal = 24.dp, vertical = verticalPadding),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.displayMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.Center
-                    )
-                    if (userNickname.isNotBlank()) {
-                        Spacer(Modifier.height(4.dp))
+                    // Branding Header
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Text(
-                            text = "${if (userAvatar.isBlank()) "🦁" else userAvatar} @$userNickname",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.secondary,
-                            fontWeight = FontWeight.Bold,
+                            text = stringResource(R.string.app_name),
+                            style = when {
+                                isCompact -> MaterialTheme.typography.headlineLarge
+                                isTall -> MaterialTheme.typography.displayMedium
+                                else -> MaterialTheme.typography.displaySmall
+                            },
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.Center
                         )
+                        if (userNickname.isNotBlank()) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = "${if (userAvatar.isBlank()) "🦁" else userAvatar} @$userNickname",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.secondary,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
-                }
 
-                Spacer(modifier = Modifier.height(28.dp))
+                    // QUICK STATS RIBBON
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .tourTarget(TourTarget.STATS_RIBBON, { rootCoords }, tourTargets),
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = if (isCompact) 10.dp else 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            // Daily Progress Stat
+                            StatItem(
+                                icon = Icons.Default.Adjust,
+                                value = "$todayProgress / $dailyGoal",
+                                label = stringResource(R.string.goal_reached_label),
+                                color = if (isGoalReached) Color(0xFFFFD700) else MaterialTheme.colorScheme.primary,
+                                onClick = { showGoalPicker = true }
+                            )
 
-                // QUICK STATS RIBBON
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
-                ) {
+                            VerticalDivider(modifier = Modifier.height(if (isCompact) 32.dp else 40.dp).alpha(0.3f))
+
+                            // Streak Stat
+                            StatItem(
+                                icon = Icons.Default.Whatshot,
+                                value = "$totalStreaks",
+                                label = stringResource(R.string.streak_label),
+                                color = Color(0xFFFF5722)
+                            )
+
+                            VerticalDivider(modifier = Modifier.height(if (isCompact) 32.dp else 40.dp).alpha(0.3f))
+
+                            // Total Words Stat
+                            StatItem(
+                                icon = Icons.Default.AutoStories,
+                                value = "$totalWords",
+                                label = stringResource(R.string.vocabulary_label),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+
+                    // HERO ACTION CARDS
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(heroCardGap)
+                    ) {
+                        WelcomeHeroCard(
+                            title = stringResource(R.string.courses),
+                            subtitle = stringResource(R.string.courses_subtitle),
+                            icon = Icons.AutoMirrored.Filled.List,
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            minHeight = heroCardHeight,
+                            isCompact = isCompact,
+                            modifier = Modifier.tourTarget(TourTarget.COURSES_CARD, { rootCoords }, tourTargets),
+                            onClick = onNavigateToCourses
+                        )
+
+                        WelcomeHeroCard(
+                            title = stringResource(R.string.my_words),
+                            subtitle = stringResource(R.string.my_words_subtitle),
+                            icon = Icons.Default.Create,
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            minHeight = heroCardHeight,
+                            isCompact = isCompact,
+                            modifier = Modifier.tourTarget(TourTarget.MY_WORDS_CARD, { rootCoords }, tourTargets),
+                            onClick = onNavigateToMyWords
+                        )
+                    }
+
+                    // Special Mode Section (IELTS Academy)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = stringResource(R.string.special_mode),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(bottom = if (isCompact) 4.dp else 6.dp)
+                        )
+
+                        WelcomeSpecialCard(
+                            title = stringResource(R.string.ielts_academy),
+                            subtitle = stringResource(R.string.ielts_academy_desc),
+                            icon = Icons.Default.School,
+                            minHeight = specialCardHeight,
+                            isCompact = isCompact,
+                            modifier = Modifier.tourTarget(TourTarget.IELTS_CARD, { rootCoords }, tourTargets),
+                            onClick = onNavigateToIelts
+                        )
+                    }
+
+                    // 1. ACTION BUTTONS ROW (Keşfet & Tara - Separated with 1-word labels, placed above settings)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceEvenly
+                            .padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Daily Progress Stat
-                        StatItem(
-                            icon = Icons.Default.Adjust,
-                            value = "$todayProgress / $dailyGoal",
-                            label = stringResource(R.string.goal_reached_label),
-                            color = if (isGoalReached) Color(0xFFFFD700) else MaterialTheme.colorScheme.primary,
-                            onClick = { showGoalPicker = true }
-                        )
-
-                        VerticalDivider(modifier = Modifier.height(40.dp).alpha(0.3f))
-
-                        // Streak Stat
-                        StatItem(
-                            icon = Icons.Default.Whatshot,
-                            value = "$totalStreaks",
-                            label = stringResource(R.string.streak_label),
-                            color = Color(0xFFFF5722)
-                        )
-
-                        VerticalDivider(modifier = Modifier.height(40.dp).alpha(0.3f))
-
-                        // Total Words Stat
-                        StatItem(
-                            icon = Icons.Default.AutoStories,
-                            value = "$totalWords",
-                            label = stringResource(R.string.vocabulary_label),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                // HERO ACTION CARDS
-                WelcomeHeroCard(
-                    title = stringResource(R.string.courses),
-                    subtitle = stringResource(R.string.courses_subtitle),
-                    icon = Icons.AutoMirrored.Filled.List,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    onClick = onNavigateToCourses
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                WelcomeHeroCard(
-                    title = stringResource(R.string.my_words),
-                    subtitle = stringResource(R.string.my_words_subtitle),
-                    icon = Icons.Default.Create,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onClick = onNavigateToMyWords
-                )
-
-                Spacer(modifier = Modifier.height(28.dp))
-
-                // Special Mode Section (IELTS Academy)
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = stringResource(R.string.special_mode),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-
-                    WelcomeSpecialCard(
-                        title = stringResource(R.string.ielts_academy),
-                        subtitle = stringResource(R.string.ielts_academy_desc),
-                        icon = Icons.Default.School,
-                        onClick = onNavigateToIelts
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                // 1. ACTION BUTTONS ROW (Keşfet & Tara - Separated with 1-word labels, placed above settings)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // 🌐 Keşfet
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.clickable { onNavigateToGlobalCourses() }
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(56.dp),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.tertiaryContainer,
-                            tonalElevation = 2.dp
+                        // 🌐 Keşfet
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.clickable { onNavigateToGlobalCourses() }
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Public,
-                                    contentDescription = stringResource(R.string.explore_tab_label),
-                                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                    modifier = Modifier.size(26.dp)
-                                )
+                            Surface(
+                                modifier = Modifier
+                                    .size(actionButtonSize)
+                                    .tourTarget(TourTarget.EXPLORE_BUTTON, { rootCoords }, tourTargets),
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.tertiaryContainer,
+                                tonalElevation = 2.dp
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.Public,
+                                        contentDescription = stringResource(R.string.explore_tab_label),
+                                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        modifier = Modifier.size(actionIconSize)
+                                    )
+                                }
                             }
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = stringResource(R.string.explore_tab_label),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = stringResource(R.string.explore_tab_label),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
 
-                    // 📷 Tara (QR Okut)
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.clickable { onStartQrScan() }
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(56.dp),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            tonalElevation = 2.dp
+                        // 📷 Tara (QR Okut)
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.clickable { onStartQrScan() }
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.QrCodeScanner,
-                                    contentDescription = stringResource(R.string.scan_qr_short),
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(26.dp)
-                                )
+                            Surface(
+                                modifier = Modifier
+                                    .size(actionButtonSize)
+                                    .tourTarget(TourTarget.QR_SCAN_BUTTON, { rootCoords }, tourTargets),
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                tonalElevation = 2.dp
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.QrCodeScanner,
+                                        contentDescription = stringResource(R.string.scan_qr_short),
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(actionIconSize)
+                                    )
+                                }
                             }
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = stringResource(R.string.scan_qr_short),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = stringResource(R.string.scan_qr_short),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                    }
+
+                    // 2. SETTINGS BUTTON (Below at bottom, separate)
+                    IconButton(
+                        onClick = onNavigateToSettings,
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .size(settingsButtonSize)
+                            .tourTarget(TourTarget.SETTINGS_BUTTON, { rootCoords }, tourTargets)
+                            .background(
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                shape = CircleShape
+                            )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = stringResource(R.string.settings),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(28.dp))
-
-                // 2. SETTINGS BUTTON (Below at bottom, separate)
-                IconButton(
-                    onClick = onNavigateToSettings,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                            shape = CircleShape
-                        )
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = stringResource(R.string.settings),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+            if (showAppTour) {
+                AppSpotlightTourOverlay(
+                    targets = tourTargets,
+                    onFinish = { viewModel.completeAppTour() }
+                )
             }
         }
     }
@@ -368,6 +433,9 @@ fun WelcomeSpecialCard(
     title: String,
     subtitle: String,
     icon: ImageVector,
+    minHeight: Dp = 90.dp,
+    isCompact: Boolean = false,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "special_pulse")
@@ -383,9 +451,8 @@ fun WelcomeSpecialCard(
 
     OutlinedCard(
         onClick = onClick,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(100.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -398,28 +465,29 @@ fun WelcomeSpecialCard(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
+                .fillMaxWidth()
+                .heightIn(min = minHeight)
+                .padding(horizontal = 16.dp, vertical = if (isCompact) 10.dp else 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(if (isCompact) 40.dp else 46.dp)
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(if (isCompact) 22.dp else 24.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = if (isCompact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -448,14 +516,15 @@ fun WelcomeHeroCard(
     icon: ImageVector,
     containerColor: Color,
     contentColor: Color,
+    minHeight: Dp = 112.dp,
+    isCompact: Boolean = false,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
     isWip: Boolean = false
 ) {
     ElevatedCard(
         onClick = { if (!isWip) onClick() },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(140.dp),
+        modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.elevatedCardColors(
             containerColor = if (isWip) containerColor.copy(alpha = 0.5f) else containerColor,
@@ -465,12 +534,13 @@ fun WelcomeHeroCard(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
+                .fillMaxWidth()
+                .heightIn(min = minHeight)
+                .padding(horizontal = if (isCompact) 16.dp else 20.dp, vertical = if (isCompact) 12.dp else 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                modifier = Modifier.size(64.dp),
+                modifier = Modifier.size(if (isCompact) 48.dp else 56.dp),
                 shape = CircleShape,
                 color = contentColor.copy(alpha = 0.15f)
             ) {
@@ -478,17 +548,17 @@ fun WelcomeHeroCard(
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(if (isCompact) 24.dp else 28.dp),
                         tint = contentColor
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(20.dp))
+            Spacer(modifier = Modifier.width(if (isCompact) 14.dp else 18.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = if (isCompact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
                     )
                     if (isWip) {
@@ -509,7 +579,7 @@ fun WelcomeHeroCard(
                 }
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = if (isCompact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
                     color = contentColor.copy(alpha = 0.7f)
                 )
             }
@@ -518,7 +588,7 @@ fun WelcomeHeroCard(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(22.dp),
                     tint = contentColor.copy(alpha = 0.4f)
                 )
             }

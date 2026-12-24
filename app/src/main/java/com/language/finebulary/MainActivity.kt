@@ -165,15 +165,11 @@ class MainActivity : AppCompatActivity() {
                     val translationResult by homeViewModel.translationResult.collectAsState()
                     val translationState by homeViewModel.translationState.collectAsState()
                     val incomingText by homeViewModel.incomingSharedText.collectAsState()
-                    val isOnboardingCompleted by homeViewModel.isOnboardingCompleted.collectAsState()
                     val showChangelog by homeViewModel.showChangelog.collectAsState()
-                    val hasSeenTutorial by homeViewModel.hasSeenAppTutorial.collectAsState()
                     val exampleSentenceSource by homeViewModel.exampleSentenceSource.collectAsState()
 
                     if (showChangelog) {
                         ChangelogDialog(onDismiss = { homeViewModel.dismissChangelog() })
-                    } else if (isOnboardingCompleted && !hasSeenTutorial) {
-                        AppTutorialDialog(onFinish = { homeViewModel.setHasSeenAppTutorial(true) })
                     }
 
                     val availableUpdate by homeViewModel.availableUpdate.collectAsState()
@@ -244,7 +240,7 @@ class MainActivity : AppCompatActivity() {
                     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                         NavHost(
                             navController = navController, 
-                            startDestination = if (isOnboardingCompleted) "welcome" else "onboarding",
+                            startDestination = "welcome",
                             modifier = Modifier.fillMaxSize(),
                             enterTransition = { 
                                 scaleIn(initialScale = 0.8f, animationSpec = tween(400)) + fadeIn(animationSpec = tween(400)) 
@@ -259,18 +255,6 @@ class MainActivity : AppCompatActivity() {
                                 scaleOut(targetScale = 0.8f, animationSpec = tween(400)) + fadeOut(animationSpec = tween(400)) 
                             }
                         ) {
-                            composable("onboarding") {
-                                OnboardingScreen(
-                                    viewModel = homeViewModel,
-                                    onFinish = {
-                                        homeViewModel.completeOnboarding()
-                                        homeViewModel.setHasSeenAppTutorial(true)
-                                        navController.navigate("welcome") {
-                                            popUpTo("onboarding") { inclusive = true }
-                                        }
-                                    }
-                                )
-                            }
                             composable("welcome") {
                                 WelcomeScreen(
                                     viewModel = homeViewModel,
@@ -381,6 +365,10 @@ class MainActivity : AppCompatActivity() {
                                     onNavigateToApiKeys = { navController.navigate("settings_api_keys") },
                                     onNavigateToDangerZone = { navController.navigate("settings_danger_zone") },
                                     onNavigateToAbout = { navController.navigate("about") },
+                                    onReplayAppTour = {
+                                        homeViewModel.startAppTour()
+                                        navController.popBackStack("welcome", inclusive = false)
+                                    },
                                     onBack = { navController.popBackStack() }
                                 )
                             }

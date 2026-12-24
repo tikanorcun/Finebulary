@@ -260,6 +260,12 @@
     <string name="base_form_label">Base Form: %1$s</string>
     <string name="root_word_label">Root Word: %1$s</string>
 
+    <!-- Changelog v2.4.6 -->
+    <string name="changelog_v2_4_6_title">Version 2.4.6 - Magazine-Style Academy Studio &amp; My Vocabulary Mode</string>
+    <string name="changelog_v2_4_6_item_1">Redesigned Academy Studio: Replaced static form cards with a modern editorial layout featuring a gradient "Surprise Me" hero card, horizontal colorful category carousel, and quick BottomSheet pills for Language &amp; CEFR Level</string>
+    <string name="changelog_v2_4_6_item_2">Generate from My Vocabulary: Choose any of your personal folders or all saved words so AI naturally weaves up to 10 of your own words into the reading passage</string>
+    <string name="changelog_v2_4_6_item_3">Category-Aware Dynamic Topics: Suggested topics now adapt automatically to the selected reading style with smooth animations and a Shuffle button</string>
+
     <!-- Changelog v2.4.5 -->
     <string name="changelog_v2_4_5_title">Version 2.4.5 - Interactive Spotlight App Tour &amp; Responsive Home Screen</string>
     <string name="changelog_v2_4_5_item_1">Added Interactive Spotlight App Tour: Highlights every key card and button on the home screen step-by-step on first launch, and can be replayed anytime from Settings</string>
@@ -532,8 +538,8 @@
     <string name="folder_style_grid">Grid View</string>
     <string name="folder_style_list">List View</string>
     <string name="move_to_folder">Move to Folder</string>
-    <string name="academy_wizard_step1">1. Languages &amp; Level</string>
-    <string name="academy_wizard_step2">2. Topic &amp; Category</string>
+    <string name="academy_wizard_step1">1. Topic &amp; Category</string>
+    <string name="academy_wizard_step2">2. Languages &amp; Level</string>
     <string name="academy_suggested_topics">Quick Topic Suggestions:</string>
     <string name="academy_gen_step_1">🧠 Selecting topic and academic vocabulary...</string>
     <string name="academy_gen_step_2">✍️ Drafting CEFR-level reading passage...</string>
@@ -605,4 +611,17 @@
     <string name="skip_continue">Skip and Continue</string>
     <string name="check_for_updates">Check for Updates</string>
     <string name="reset_progress_confirm_desc">This will reset study intervals and streaks for all words, but your vocabulary will stay intact.</string>
+    <string name="academy_refresh_topics">Shuffle</string>
+    <string name="academy_surprise_me">Surprise Me</string>
+    <string name="academy_my_words_title">Generate from My Vocabulary</string>
+    <string name="academy_my_words_desc">AI weaves up to 10 words from your library naturally into the passage</string>
+    <string name="academy_all_my_words">✨ All My Words (Random 10)</string>
+    <string name="academy_no_words_hint">No saved words yet. Add words to your folders to unlock personalized passages.</string>
+    <string name="academy_studio_hero_title">Discover a Surprise Read</string>
+    <string name="academy_studio_hero_desc">Let AI craft a fresh topic tailored to your level</string>
+    <string name="academy_lang_level_sheet_title">Language &amp; CEFR Level</string>
+    <string name="academy_done">Done</string>
+    <string name="academy_choose_category">Reading Style</string>
+    <string name="academy_topic_prompt_title">What do you want to read about?</string>
+    <string name="academy_my_words_chip">My Words</string>
 </resources>

@@ -779,7 +779,13 @@ class HomeViewModel @Inject constructor(
     val ieltsHistory: StateFlow<List<com.language.finebulary.data.model.IeltsPassageEntity>> = repository.getAllIeltsPassages()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun generateIeltsReading(level: String = "B2", native: String? = null, targetLang: String = "en", topic: String? = null) {
+    fun generateIeltsReading(
+        level: String = "B2",
+        native: String? = null,
+        targetLang: String = "en",
+        topic: String? = null,
+        sourceCourseId: Long? = null
+    ) {
         val provider = activeAiProvider.value
         val apiKey = when (provider) {
             AiServiceProvider.GEMINI -> geminiApiKey.value
@@ -800,7 +806,25 @@ class HomeViewModel @Inject constructor(
             _ieltsState.value = IeltsReadingState.Loading
             try {
                 val providerImpl = providerRegistry.getProvider(provider, showLegacyModels.value)
-                val topicPrompt = topic ?: "Choose a random topic."
+                val baseTopicPrompt = topic ?: "Choose a random topic."
+                val vocabularyInstruction = if (sourceCourseId != null) {
+                    val wordsPool = if (sourceCourseId == -1L) {
+                        repository.getAllWordsRaw()
+                    } else {
+                        repository.getWordsForCourseIds(listOf(sourceCourseId))
+                    }
+                    val selectedWords = wordsPool
+                        .map { it.front.trim() }
+                        .filter { it.isNotBlank() }
+                        .distinct()
+                        .shuffled()
+                        .take(10)
+                    if (selectedWords.isNotEmpty()) {
+                        "\nIMPORTANT VOCABULARY REQUIREMENT: Naturally weave ALL of these user vocabulary words into the reading passage (and include them in academicKeywords where appropriate): ${selectedWords.joinToString(", ")}."
+                    } else ""
+                } else ""
+
+                val topicPrompt = "$baseTopicPrompt$vocabularyInstruction"
                 val passage = providerImpl.generateIeltsReading(apiKey, model, targetLang, nativeLang, level, topicPrompt)
                 
                 // Save to history

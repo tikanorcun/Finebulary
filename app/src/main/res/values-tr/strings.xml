@@ -258,6 +258,12 @@
     <string name="base_form_label">Kelime Kökü: %1$s</string>
     <string name="root_word_label">Düzeltme: %1$s</string>
 
+    <!-- Changelog v2.4.6 -->
+    <string name="changelog_v2_4_6_title">Sürüm 2.4.6 - Dergi Tarzı Akademi Stüdyosu &amp; Kelimelerimden Metin Üret</string>
+    <string name="changelog_v2_4_6_item_1">Yenilenen Akademi Stüdyosu: Statik form kartları kaldırılarak gradient "Beni Şaşırt" kartı, yatay kayan renkli kategori vitrini ve Dil/CEFR Seviyesi için kompakt BottomSheet haplarına geçildi</string>
+    <string name="changelog_v2_4_6_item_2">Kelimelerimden Metin Üret: Kendi klasörlerinden veya tüm kelimelerinden seçtiğin 10 kelimeye kadar yapay zeka okuma parçasının içine doğal şekilde yerleştirir</string>
+    <string name="changelog_v2_4_6_item_3">Kategoriye Duyarlı Dinamik Konular: Konu önerileri seçilen okuma türüne göre animasyonlu olarak değişir ve Yenile butonuyla tazelenebilir</string>
+
     <!-- Changelog v2.4.5 -->
     <string name="changelog_v2_4_5_title">Sürüm 2.4.5 - İnteraktif Spot Işığı Uygulama Turu &amp; Uyarlanabilir Ana Ekran</string>
     <string name="changelog_v2_4_5_item_1">İnteraktif Spot Işığı Uygulama Turu Eklendi: İlk açılışta ana ekrandaki tüm temel kart ve butonları adım adım vurgulayarak tanıtır; Ayarlar üzerinden istenildiği zaman tekrar izlenebilir</string>
@@ -530,8 +536,8 @@
     <string name="folder_style_grid">Izgara (Grid)</string>
     <string name="folder_style_list">Detaylı Liste</string>
     <string name="move_to_folder">Klasöre Taşı</string>
-    <string name="academy_wizard_step1">1. Dil ve Seviye Seçimi</string>
-    <string name="academy_wizard_step2">2. Kategori ve Konu</string>
+    <string name="academy_wizard_step1">1. Kategori ve Konu</string>
+    <string name="academy_wizard_step2">2. Dil ve Seviye Seçimi</string>
     <string name="academy_suggested_topics">Hızlı Konu Önerileri:</string>
     <string name="academy_gen_step_1">🧠 Konu ve akademik kelimeler seçiliyor...</string>
     <string name="academy_gen_step_2">✍️ CEFR seviyesine uygun okuma parçası yazılıyor...</string>
@@ -603,4 +609,17 @@
     <string name="skip_continue">Atla ve Devam Et</string>
     <string name="check_for_updates">Güncellemeleri Kontrol Et</string>
     <string name="reset_progress_confirm_desc">Bu işlem tüm kelimelerin tekrar aralıklarını ve serilerini sıfırlar, ancak kelimeleriniz silinmez.</string>
+    <string name="academy_refresh_topics">Yenile</string>
+    <string name="academy_surprise_me">Beni Şaşırt</string>
+    <string name="academy_my_words_title">Kelimelerimden Metin Üret</string>
+    <string name="academy_my_words_desc">AI, seçtiğin klasörden 10 kelimeye kadar doğal biçimde metnin içine yerleştirir</string>
+    <string name="academy_all_my_words">✨ Tüm Kelimelerim (Rastgele 10)</string>
+    <string name="academy_no_words_hint">Henüz kayıtlı kelimen yok. Klasörlerine kelime eklediğinde buradan seçebilirsin.</string>
+    <string name="academy_studio_hero_title">Rastgele Bir Okuma Keşfet</string>
+    <string name="academy_studio_hero_desc">Yapay zeka seviyene uygun taze bir konu seçsin</string>
+    <string name="academy_lang_level_sheet_title">Dil ve Seviye Ayarları</string>
+    <string name="academy_done">Tamam</string>
+    <string name="academy_choose_category">Okuma Türü</string>
+    <string name="academy_topic_prompt_title">Ne hakkında okumak istersin?</string>
+    <string name="academy_my_words_chip">Kelimelerim</string>
 </resources>
